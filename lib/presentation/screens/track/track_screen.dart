@@ -1,0 +1,434 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../domain/models/index.dart';
+import '../../../../domain/providers/booking_provider.dart';
+
+class TrackScreen extends ConsumerWidget {
+  final String bookingId;
+
+  const TrackScreen({super.key, required this.bookingId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final activeBooking = ref.watch(activeBookingProvider);
+
+    // Mock data for demo - using actual Booking model fields
+    final booking = activeBooking ?? Booking(
+      id: bookingId,
+      serviceName: 'General Cleaning',
+      placeType: 'Apartment',
+      placeSize: '2 rooms',
+      scheduledAt: DateTime(2024, 5, 18, 10, 0),
+      totalPrice: 125000,
+      status: BookingStatus.cleanerOnWay(etaMinutes: 18),
+      cleaner: Cleaner(
+        id: 'cleaner_1',
+        name: 'Nadia A.',
+        rating: 4.9,
+        jobsCompleted: 428,
+        avatarUrl: 'https://i.pravatar.cc/150?u=cleaner_1',
+        isOnline: true,
+      ),
+      checklist: [
+        ChecklistItem(id: '1', name: 'Living room', isCompleted: false),
+        ChecklistItem(id: '2', name: 'Bedroom 1', isCompleted: false),
+        ChecklistItem(id: '3', name: 'Bedroom 2', isCompleted: false),
+        ChecklistItem(id: '4', name: 'Bathroom', isCompleted: false),
+        ChecklistItem(id: '5', name: 'Kitchen', isCompleted: false),
+      ],
+      addons: [],
+    );
+
+    final dateFormat = DateFormat('EEEE, dd MMM · HH:mm', 'id_ID');
+
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundOf(context),
+      appBar: AppBar(
+        backgroundColor: AppTheme.backgroundOf(context),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+        ),
+        title: Text('Track booking', style: theme.textTheme.titleLarge),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.help_outline, size: 24),
+            onPressed: () {},
+            tooltip: 'Help',
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Status header
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.primaryGreen,
+                  AppTheme.primaryGreenDark,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _getStatusLabel(booking.status),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      bookingId,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Your cleaner is coming!',
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.access_time, color: Colors.white.withValues(alpha: 0.9), size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      dateFormat.format(booking.scheduledAt),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.directions_car, color: Colors.white.withValues(alpha: 0.9), size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      _getEtaText(booking.status),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Cleaner card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppTheme.cardOf(context),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppTheme.dividerOf(context)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundImage: NetworkImage(booking.cleaner.avatarUrl),
+                  backgroundColor: AppTheme.dividerOf(context),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            booking.cleaner.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(Icons.star, color: Colors.amber, size: 16),
+                          const SizedBox(width: 4),
+                          Text(
+                            booking.cleaner.displayRating.toStringAsFixed(1),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '· ${booking.cleaner.totalReviews} ulasan',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppTheme.textSecondaryOf(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Your assigned cleaner',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondaryOf(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  onPressed: () => context.push('/messages/$bookingId'),
+                  tooltip: 'Message cleaner',
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Progress steps
+          Text(
+            'Progress',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+          _buildProgressSteps(context, theme, booking.status),
+
+          const SizedBox(height: 24),
+
+          // Service checklist
+          Text(
+            'Service checklist',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          ...booking.checklist.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.cardOf(context),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.dividerOf(context)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: item.isCompleted ? AppTheme.primaryGreen : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: item.isCompleted ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                        width: 2,
+                      ),
+                    ),
+                    child: item.isCompleted
+                        ? const Icon(Icons.check, color: Colors.white, size: 16)
+                        : null,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      item.name,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: item.isCompleted ? AppTheme.textSecondaryOf(context) : AppTheme.textPrimaryOf(context),
+                        decoration: item.isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${index + 1}/${booking.checklist.length}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.textSecondaryOf(context),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          if (booking.status == const BookingStatus.completed()) ...[
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.cardOf(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.dividerOf(context)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.star_outline,
+                          color: AppTheme.primaryGreen, size: 22),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Bagaimana hasil bersih-bersihnya?',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Beri penilaian untuk ${booking.cleaner.name} agar cleaner '
+                    'lainnya bisa memilih pekerjaan terbaik.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.textSecondaryOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => context.push('/rate/$bookingId'),
+                      icon: const Icon(Icons.rate_review_outlined, size: 18),
+                      label: const Text('Beri rating cleaner'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryGreen,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 100), // Space for bottom nav
+        ],
+      ),
+    );
+  }
+
+  String _getStatusLabel(BookingStatus status) {
+    return status.when(
+      confirmed: () => 'CONFIRMED',
+      cleanerOnWay: (_) => 'ON THE WAY',
+      inProgress: (_) => 'IN PROGRESS',
+      completed: () => 'COMPLETED',
+    );
+  }
+
+  String _getEtaText(BookingStatus status) {
+    return status.when(
+      confirmed: () => 'Cleaner assigned',
+      cleanerOnWay: (etaMinutes) => 'ETA ${DateTime.now().add(Duration(minutes: etaMinutes)).hour}:${DateTime.now().add(Duration(minutes: etaMinutes)).minute.toString().padLeft(2, '0')} · $etaMinutes min',
+      inProgress: (duration) => 'Estimated $duration remaining',
+      completed: () => 'Service completed',
+    );
+  }
+
+  Widget _buildProgressSteps(BuildContext context, ThemeData theme, BookingStatus status) {
+    final steps = [
+      {'label': 'Booking confirmed', 'icon': Icons.check_circle},
+      {'label': 'Cleaner on the way', 'icon': Icons.directions_car},
+      {'label': 'Cleaning in progress', 'icon': Icons.cleaning_services},
+      {'label': 'Completed', 'icon': Icons.task_alt},
+    ];
+
+    int currentStep = status.when(
+      confirmed: () => 0,
+      cleanerOnWay: (_) => 1,
+      inProgress: (_) => 2,
+      completed: () => 3,
+    );
+
+    return Column(
+      children: steps.asMap().entries.map((entry) {
+        final index = entry.key;
+        final step = entry.value;
+        final isCompleted = index < currentStep;
+        final isCurrent = index == currentStep;
+        final isLast = index == steps.length - 1;
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: isCompleted || isCurrent ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isCompleted || isCurrent ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                      width: 2,
+                    ),
+                  ),
+                  child: Icon(
+                    step['icon'] as IconData,
+                    color: isCompleted || isCurrent ? Colors.white : AppTheme.dividerOf(context),
+                    size: 14,
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: index < currentStep ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 24),
+                child: Text(
+                  step['label'] as String,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: isCompleted || isCurrent ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
+                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+}

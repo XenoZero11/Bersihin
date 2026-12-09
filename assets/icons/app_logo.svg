@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background circle with gradient -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2E7D32"/>
+      <stop offset="50%" stop-color="#1B5E20"/>
+      <stop offset="100%" stop-color="#0D4C1A"/>
+    </linearGradient>
+    <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8F5E9"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="248" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle inner highlight -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="url(#sparkleGrad)" stroke-width="2" opacity="0.3"/>
+  
+  <!-- Main sparkle/clean symbol -->
+  <g filter="url(#glow)">
+    <!-- Central sparkle star -->
+    <polygon points="256,120 268,160 312,165 274,195 282,240 256,220 230,240 238,195 200,165 244,160" fill="#FFFFFF" opacity="0.95"/>
+    
+    <!-- Smaller sparkles around -->
+    <polygon points="380,150 384,162 396,164 386,172 388,184 380,176 372,184 374,172 364,164 376,162" fill="#FFFFFF" opacity="0.8" transform="scale(0.6) translate(150, 50)"/>
+    <polygon points="150,380 154,392 166,394 156,402 158,414 150,406 142,414 144,402 134,394 146,392" fill="#FFFFFF" opacity="0.7" transform="scale(0.5) translate(100, 200)"/>
+    <polygon points="400,350 404,362 416,364 406,372 408,384 400,376 392,384 394,372 384,364 396,362" fill="#FFFFFF" opacity="0.75" transform="scale(0.55) translate(250, 200)"/>
+    
+    <!-- Water drop / cleaning spray -->
+    <path d="M256 320 Q280 320 295 345 Q300 380 256 410 Q212 380 217 345 Q232 320 256 320" fill="#4CAF50" opacity="0.9"/>
+    <path d="M256 330 Q270 330 280 350 Q282 372 256 390 Q230 372 232 350 Q242 330 256 330" fill="#81C784" opacity="0.9"/>
+    
+    <!-- Sparkle lines on the drop -->
+    <path d="M240 355 L230 345" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M256 350 L256 338" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M272 355 L282 345" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  
+  <!-- Bottom subtle reflection -->
+  <ellipse cx="256" cy="440" rx="120" ry="20" fill="#0D4C1A" opacity="0.3"/>
+</svg>

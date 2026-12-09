@@ -1,0 +1,122 @@
+name: bersihin
+description: "Aplikasi Bersihin - On-demand cleaning service"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
+  go_router: ^18.1.5
+  freezed_annotation: ^3.1.0
+  dio: ^5.5.0+1
+  intl: ^0.20.3
+  cached_network_image: ^4.1.1
+  flutter_svg: ^2.0.10+1
+  shared_preferences: ^2.5.3
+  # Offline-first persistence. The original `isar` 3.1.0 line is not usable on
+  # Dart 3 (its constraint is `sdk: ">=2.17.0 <3.0.0"`), so the maintained
+  # community fork is used instead — same API, same annotations.
+  isar_community: ^3.4.1
+  isar_community_flutter_libs: ^3.4.1
+  path_provider: ^2.1.4
+  connectivity_plus: ^6.1.5
+  uuid: ^4.5.1
+  webview_flutter: ^4.14.1
+  qr_flutter: ^4.1.0
+  # Auth & API foundation
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  firebase_messaging: ^17.1.0
+  google_sign_in: ^7.2.0
+  flutter_secure_storage: ^11.2.0
+  permission_handler: ^13.1.1
+  crypto: ^3.0.8
+  # Alamat & lokasi: peta, GPS, geocoding, dan autocomplete pencarian tempat.
+  google_maps_flutter: ^2.9.0
+  geolocator: ^13.0.1
+  geocoding: ^3.0.0
+  # flutter_typeahead dihapus: menarik flutter_keyboard_visibility 6.0.0 yang
+  # hardcode compileSdk 31 dan menggagalkan checkDebugAarMetadata pada AGP 9.
+  # Tidak dipakai di lib/.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+  # build_runner 2.16.2 is the newest *non-retracted* release whose analyzer
+  # range (14.3.x) satisfies freezed 4.0.3, while still allowing the
+  # `build: ^4.0.0` that isar_community_generator pins (2.17.1 needs build 5).
+  build_runner: 2.16.2
+  riverpod_generator: ^4.0.10
+  freezed: ^4.0.3
+  isar_community_generator: ^3.4.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/app_logo.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#2E7D32"
+  adaptive_icon_foreground: "assets/icons/app_logo.png"
+  remove_alpha_android: true
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/Inter-Variable.ttf
+          weight: 900
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 200
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 800
+          style: italic
+        - asset: assets/fonts/Inter-Italic-Variable.ttf
+          weight: 900
+          style: italic
