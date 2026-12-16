@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +9,10 @@ import 'package:bersihin/core/router/app_router.dart';
 import 'package:bersihin/core/theme/app_theme.dart';
 import 'package:bersihin/domain/models/index.dart';
 import 'package:bersihin/domain/providers/booking_provider.dart';
+import 'package:bersihin/presentation/screens/bookings/bookings_screen.dart';
 import 'package:bersihin/presentation/screens/checkout/checkout_screen.dart';
+
+import 'support/fake_image_http.dart';
 
 /// Langkah pemesanan yang bisa dipilih pengguna lewat UI:
 /// Home -> /choose-place -> /services -> /customize -> /addons -> /schedule
@@ -404,6 +409,78 @@ void main() {
         find.widgetWithText(ElevatedButton, 'Lanjut Pilih Alamat'),
       );
       expect(button.onPressed, isNotNull);
+    });
+  });
+
+  group('BookingsScreen', () {
+    // Riwayat memakai data mock dengan avatar `https://i.pravatar.cc/...`;
+    // tanpa override ini `NetworkImage` melempar `NetworkImageLoadException`
+    // karena tes berjalan tanpa jaringan.
+    setUp(() => HttpOverrides.global = FakeImageHttpOverrides());
+    tearDown(() => HttpOverrides.global = null);
+
+    Booking bookingWith(BookingStatus status) => Booking(
+          id: 'BR-BOOKINGS',
+          serviceName: 'Deep Cleaning',
+          placeType: 'Kos',
+          placeSize: '1 room',
+          scheduledAt: DateTime(2026, 12, 20, 9),
+          totalPrice: 180000,
+          status: status,
+          cleaner: const Cleaner(
+            id: 'cleaner_1',
+            name: 'Nadia A.',
+            rating: 4.9,
+            jobsCompleted: 428,
+            avatarUrl: '',
+            isOnline: true,
+          ),
+          checklist: const [
+            ChecklistItem(id: 'c1', name: 'Bedroom', isCompleted: false),
+          ],
+          addons: const [],
+        );
+
+    Future<void> pumpBookings(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1600, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const BookingsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('booking selesai pindah dari Berlangsung ke Riwayat',
+        (tester) async {
+      container
+          .read(activeBookingProvider.notifier)
+          .setBooking(bookingWith(const BookingStatus.completed()));
+
+      await pumpBookings(tester);
+
+      expect(find.text('Berlangsung'), findsNothing);
+      expect(find.text('Riwayat'), findsOneWidget);
+      expect(find.text('COMPLETED'), findsWidgets);
+    });
+
+    testWidgets('booking berjalan tetap tampil di section Berlangsung',
+        (tester) async {
+      container
+          .read(activeBookingProvider.notifier)
+          .setBooking(bookingWith(const BookingStatus.cleanerOnWay(etaMinutes: 18)));
+
+      await pumpBookings(tester);
+
+      expect(find.text('Berlangsung'), findsOneWidget);
+      expect(find.text('ON THE WAY'), findsOneWidget);
     });
   });
 }

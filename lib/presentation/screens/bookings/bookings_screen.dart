@@ -17,7 +17,15 @@ class BookingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final activeBooking = ref.watch(activeBookingProvider);
-    final history = _historyBookings;
+    // Pesanan yang sudah selesai bukan lagi "berlangsung": ia pindah ke
+    // Riwayat sebagai entri terbaru, di atas riwayat mock.
+    final completedBooking =
+        activeBooking?.status is BookingCompleted ? activeBooking : null;
+    final ongoingBooking = completedBooking == null ? activeBooking : null;
+    final history = <Booking>[
+      if (completedBooking != null) completedBooking,
+      ..._historyBookings,
+    ];
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
@@ -40,13 +48,13 @@ class BookingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            if (activeBooking != null) ...[
+            if (ongoingBooking != null) ...[
               _SectionLabel(label: 'Berlangsung'),
               const SizedBox(height: 10),
               _BookingCard(
-                booking: activeBooking,
+                booking: ongoingBooking,
                 isActive: true,
-                onTap: () => context.push('/track/${activeBooking.id}'),
+                onTap: () => context.push('/track/${ongoingBooking.id}'),
               ),
               const SizedBox(height: 22),
             ],
@@ -209,7 +217,18 @@ class _BookingCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 11,
                   backgroundColor: AppTheme.dividerOf(context),
-                  backgroundImage: NetworkImage(booking.cleaner.avatarUrl),
+                  // Data mock/offline bisa tidak punya URL avatar:
+                  // `NetworkImage('')` akan melempar error 400.
+                  backgroundImage: booking.cleaner.avatarUrl.trim().isEmpty
+                      ? null
+                      : NetworkImage(booking.cleaner.avatarUrl.trim()),
+                  child: booking.cleaner.avatarUrl.trim().isEmpty
+                      ? Icon(
+                          Icons.person,
+                          size: 12,
+                          color: AppTheme.textSecondaryOf(context),
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
