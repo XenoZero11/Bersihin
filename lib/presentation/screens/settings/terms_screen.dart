@@ -1,1 +1,1 @@
-export 'legal_screen.dart' show PrivacyScreen, TermsScreen;
+export 'legal_screen.dart' show LegalDocumentScreen, PrivacyScreen, TermsScreen;

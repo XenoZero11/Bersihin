@@ -245,7 +245,7 @@ class CheckoutScreen extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(height: 100),
+          const SizedBox(height: 24),
         ],
       ),
       bottomNavigationBar: AppBottomNavBar(currentIndex: 0),

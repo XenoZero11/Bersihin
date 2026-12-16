@@ -107,48 +107,54 @@ class SettingsTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isDestructive
-                  ? AppTheme.errorRed
-                  : AppTheme.textSecondaryOf(context),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (subtitle != null && subtitle!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+      child: ConstrainedBox(
+        // Android/iOS accessibility: target minimal 48 x 48 logical pixels.
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: isDestructive
+                    ? AppTheme.errorRed
+                    : AppTheme.textSecondaryOf(context),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTheme.textSecondaryOf(context),
+                      title,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondaryOf(context),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            if (trailing != null) trailing!,
-            if (onTap != null && showChevron)
-              Icon(
-                Icons.chevron_right,
-                color: AppTheme.textSecondaryOf(context),
-              ),
-          ],
+              if (trailing != null) trailing!,
+              if (onTap != null && showChevron)
+                Icon(
+                  Icons.chevron_right,
+                  color: AppTheme.textSecondaryOf(context),
+                ),
+            ],
+          ),
         ),
       ),
     );

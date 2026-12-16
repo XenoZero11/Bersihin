@@ -13,12 +13,13 @@ const Set<String> publicRoutes = <String>{
   '/register',
   '/forgot-password',
   '/settings/theme',
-  '/settings/personal-info',
-  '/settings/addresses',
-  '/settings/payment-methods',
   '/settings/help-support',
   '/settings/terms',
   '/settings/privacy',
+  // Halaman ini merender state "belum masuk" sendiri (dengan CTA Masuk/Daftar),
+  // jadi tidak dialihkan paksa ke /login.
+  '/bookings',
+  '/profile',
 };
 
 /// Rute alur pemesanan yang wajib login.
@@ -31,8 +32,6 @@ const Set<String> protectedRoutes = <String>{
   '/checkout',
   '/track',
   '/messages',
-  '/bookings',
-  '/profile',
 };
 
 /// Apakah [location] termasuk rute publik (login/daftar/lupa sandi).
@@ -91,13 +90,23 @@ class AuthGuard {
 
 /// Guard yang dipakai [appRouterProvider].
 ///
-/// Jika Firebase belum dikonfigurasi (`firebaseAuth == null`),anggap pengguna
-/// sudah "login" agar aplikasi bisa dipakai tanpa autentikasi (mode demo/offline).
+/// Jika Firebase belum dikonfigurasi (`firebaseAuth == null`), gunakan
+/// [authStateProvider] untuk mengecek status login (akan `null` sampai login
+/// manual dilakukan). Ini memastikan rute terlindung tetap memerlukan login
+/// meski Firebase belum aktif (mode demo/offline pakai autentikasi lokal).
 final authGuardProvider = Provider<AuthGuard>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   final firebaseAuth = ref.watch(firebaseAuthProvider);
   return AuthGuard(
-    isAuthenticated: () => firebaseAuth != null ? repository.firebaseUser != null : true,
+    isAuthenticated: () {
+      if (firebaseAuth != null) {
+        return repository.firebaseUser != null;
+      }
+      // Firebase tidak tersedia: cek apakah ada user dari authStateProvider
+      // (mis. login manual/offline). Kalau null → belum login.
+      final authState = ref.read(authStateProvider);
+      return authState.value != null;
+    },
   );
 });
 

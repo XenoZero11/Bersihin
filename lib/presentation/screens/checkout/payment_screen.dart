@@ -352,7 +352,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               ],
             ),
           ],
-          const SizedBox(height: 100),
+          const SizedBox(height: 24),
         ],
       ),
       bottomNavigationBar: SafeArea(

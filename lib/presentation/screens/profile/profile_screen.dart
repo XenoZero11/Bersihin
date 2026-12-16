@@ -13,6 +13,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
+    final isLoggedIn = user.id.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
@@ -20,11 +21,12 @@ class ProfileScreen extends ConsumerWidget {
         backgroundColor: AppTheme.backgroundOf(context),
         title: Text('Profil', style: theme.textTheme.titleLarge),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined, size: 24),
-            onPressed: () => context.push('/settings/personal-info'),
-            tooltip: 'Pengaturan',
-          ),
+          if (isLoggedIn)
+            IconButton(
+              icon: const Icon(Icons.settings_outlined, size: 24),
+              onPressed: () => context.push('/settings/personal-info'),
+              tooltip: 'Pengaturan',
+            ),
         ],
       ),
       body: ListView(
@@ -92,128 +94,207 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.star, color: Colors.amber, size: 18),
-                        const SizedBox(width: 4),
-                        Text(
-                          user.rating.toStringAsFixed(1),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                if (isLoggedIn)
+                  Column(
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.star, color: Colors.amber, size: 18),
+                          const SizedBox(width: 4),
+                          Text(
+                            user.rating.toStringAsFixed(1),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '${user.totalBookings} Pesanan',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTheme.textSecondaryOf(context),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
+                      Text(
+                        '${user.totalBookings} Pesanan',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondaryOf(context),
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // Stats row
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.confirmation_number_outlined,
-                  value: user.totalBookings.toString(),
-                  label: 'Pesanan',
+          // Stats row - only show if logged in
+          if (isLoggedIn) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.confirmation_number_outlined,
+                    value: user.totalBookings.toString(),
+                    label: 'Pesanan',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.star_outline,
-                  value: user.rating.toStringAsFixed(1),
-                  label: 'Rating',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.star_outline,
+                    value: user.rating.toStringAsFixed(1),
+                    label: 'Rating',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.card_giftcard_outlined,
-                  value: user.vouchersCount.toString(),
-                  label: 'Voucher',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.card_giftcard_outlined,
+                    value: user.vouchersCount.toString(),
+                    label: 'Voucher',
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-          // Menu sections
-          _MenuSection(
-            title: 'Akun',
-            items: [
-              _MenuItem(
-                icon: Icons.person_outline,
-                label: 'Informasi pribadi',
-                onTap: () => context.push('/settings/personal-info'),
-              ),
-              _MenuItem(
-                icon: Icons.location_on_outlined,
-                label: 'Alamat tersimpan',
-                onTap: () => context.push('/settings/addresses'),
-              ),
-              _MenuItem(
-                icon: Icons.payment_outlined,
-                label: 'Metode pembayaran',
-                onTap: () => context.push('/settings/payment-methods'),
-              ),
-              _MenuItem(
-                icon: Icons.brightness_6_outlined,
-                label: 'Tampilan (Tema)',
-                onTap: () => context.push('/settings/theme'),
-              ),
-            ],
-          ),
+            // Menu sections
+            _MenuSection(
+              title: 'Akun',
+              items: [
+                _MenuItem(
+                  icon: Icons.person_outline,
+                  label: 'Informasi pribadi',
+                  onTap: () => context.push('/settings/personal-info'),
+                ),
+                _MenuItem(
+                  icon: Icons.location_on_outlined,
+                  label: 'Alamat tersimpan',
+                  onTap: () => context.push('/settings/addresses'),
+                ),
+                _MenuItem(
+                  icon: Icons.payment_outlined,
+                  label: 'Metode pembayaran',
+                  onTap: () => context.push('/settings/payment-methods'),
+                ),
+                _MenuItem(
+                  icon: Icons.brightness_6_outlined,
+                  label: 'Tampilan (Tema)',
+                  onTap: () => context.push('/settings/theme'),
+                ),
+              ],
+            ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          _MenuSection(
-            title: 'Bantuan',
-            items: [
-              _MenuItem(
-                icon: Icons.help_outline,
-                label: 'Bantuan & dukungan',
-                onTap: () => context.push('/settings/help-support'),
-              ),
-              _MenuItem(
-                icon: Icons.article_outlined,
-                label: 'Syarat & ketentuan',
-                onTap: () => context.push('/settings/terms'),
-              ),
-              _MenuItem(
-                icon: Icons.privacy_tip_outlined,
-                label: 'Kebijakan privasi',
-                onTap: () => context.push('/settings/privacy'),
-              ),
-            ],
-          ),
+            _MenuSection(
+              title: 'Bantuan',
+              items: [
+                _MenuItem(
+                  icon: Icons.help_outline,
+                  label: 'Bantuan & dukungan',
+                  onTap: () => context.push('/settings/help-support'),
+                ),
+                _MenuItem(
+                  icon: Icons.article_outlined,
+                  label: 'Syarat & ketentuan',
+                  onTap: () => context.push('/settings/terms'),
+                ),
+                _MenuItem(
+                  icon: Icons.privacy_tip_outlined,
+                  label: 'Kebijakan privasi',
+                  onTap: () => context.push('/settings/privacy'),
+                ),
+              ],
+            ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          _MenuSection(
-            title: '',
-            items: [
-              _MenuItem(
-                icon: Icons.logout,
-                label: 'Keluar',
-                onTap: () => _confirmSignOut(context, ref),
-                isDestructive: true,
+            _MenuSection(
+              title: '',
+              items: [
+                _MenuItem(
+                  icon: Icons.logout,
+                  label: 'Keluar',
+                  onTap: () => _confirmSignOut(context, ref),
+                  isDestructive: true,
+                ),
+              ],
+            ),
+          ] else ...[
+            // Not logged in - show login prompt
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppTheme.cardOf(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.dividerOf(context)),
               ),
-            ],
-          ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.person_outline,
+                    size: 48,
+                    color: AppTheme.primaryGreen,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Belum masuk',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Masuk atau daftar untuk melihat pesanan, alamat tersimpan, dan metode pembayaran.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.textSecondaryOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => context.push('/login'),
+                          child: const Text('Masuk'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => context.push('/register'),
+                          child: const Text('Daftar'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Help section still visible when not logged in
+            _MenuSection(
+              title: 'Bantuan',
+              items: [
+                _MenuItem(
+                  icon: Icons.help_outline,
+                  label: 'Bantuan & dukungan',
+                  onTap: () => context.push('/settings/help-support'),
+                ),
+                _MenuItem(
+                  icon: Icons.article_outlined,
+                  label: 'Syarat & ketentuan',
+                  onTap: () => context.push('/settings/terms'),
+                ),
+                _MenuItem(
+                  icon: Icons.privacy_tip_outlined,
+                  label: 'Kebijakan privasi',
+                  onTap: () => context.push('/settings/privacy'),
+                ),
+              ],
+            ),
+          ],
 
           const SizedBox(height: 32),
 
@@ -227,7 +308,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(height: 100),
+          const SizedBox(height: 24),
         ],
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
@@ -298,12 +379,16 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppTheme.textSecondaryOf(context),
             ),
@@ -370,6 +455,7 @@ class _MenuItemTile extends StatelessWidget {
       onTap: item.onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           border: Border(
@@ -390,6 +476,8 @@ class _MenuItemTile extends StatelessWidget {
             Expanded(
               child: Text(
                 item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: item.isDestructive ? AppTheme.errorRed : null,
                   fontWeight: item.isDestructive ? FontWeight.w500 : FontWeight.w400,

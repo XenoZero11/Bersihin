@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/theme_provider.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
@@ -55,7 +54,14 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.notifications_outlined, size: 26),
-                      onPressed: () {},
+                      onPressed: () => ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text('Belum ada notifikasi baru.'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        ),
                       tooltip: 'Notifications',
                     ),
                     const SizedBox(width: 4),
@@ -274,38 +280,41 @@ class HomeScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.history_outlined,
-                        label: 'Booking History',
-                        onTap: () => context.push('/bookings'),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _QuickActionCard(
+                          icon: Icons.history_outlined,
+                          label: 'Booking History',
+                          onTap: () => context.push('/bookings'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.card_giftcard_outlined,
-                        label: 'Vouchers',
-                        onTap: () => context.push('/vouchers'),
-                        badge: '3',
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickActionCard(
+                          icon: Icons.card_giftcard_outlined,
+                          label: 'Vouchers',
+                          onTap: () => context.push('/vouchers'),
+                          badge: '3',
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _QuickActionCard(
-                        icon: Icons.favorite_outline,
-                        label: 'Favorites',
-                        onTap: () => context.push('/favorites'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickActionCard(
+                          icon: Icons.favorite_outline,
+                          label: 'Favorites',
+                          onTap: () => context.push('/favorites'),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 100)), // Bottom nav space
+            const SliverToBoxAdapter(child: SizedBox(height: 140)),
           ],
         ),
       ),
@@ -363,6 +372,8 @@ class _ServiceCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               service.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -371,6 +382,8 @@ class _ServiceCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               service.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.textSecondaryOf(context),
               ),
@@ -436,12 +449,14 @@ class _QuickActionCard extends StatelessWidget {
         child: Stack(
           children: [
             Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, color: AppTheme.primaryGreen, size: 26),
                 const SizedBox(height: 8),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),

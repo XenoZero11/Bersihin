@@ -57,7 +57,7 @@ class TrackScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline, size: 24),
-            onPressed: () {},
+            onPressed: () => context.push('/settings/help-support'),
             tooltip: 'Help',
           ),
         ],
@@ -334,7 +334,7 @@ class TrackScreen extends ConsumerWidget {
             ),
           ],
 
-          const SizedBox(height: 100), // Space for bottom nav
+          const SizedBox(height: 24),
         ],
       ),
     );

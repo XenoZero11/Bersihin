@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'core/config/firebase_config.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
@@ -32,8 +33,19 @@ Future<void> main() async {
 }
 
 /// Menginisialisasi Firebase Core. Mengembalikan `true` bila berhasil.
+///
+/// Urutan percobaan:
+/// 1. Opsi dari `--dart-define` (`FirebaseConfig.options`).
+/// 2. Konfigurasi bawaan Android dari `google-services.json` (kalau file
+///    tersebut ada di `android/app/`).
+/// 3. Gagal → Firebase dimatikan, aplikasi tetap berjalan dengan data tiruan.
 Future<bool> _initializeFirebase() async {
   try {
+    final options = FirebaseConfig.options;
+    if (options != null) {
+      await Firebase.initializeApp(options: options);
+      return true;
+    }
     await Firebase.initializeApp();
     return true;
   } catch (error) {

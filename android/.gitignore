@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Konfigurasi Firebase lokal — jangan di-commit.
+# Salin android/app/google-services.json.example sebagai titik awal.
+google-services.json

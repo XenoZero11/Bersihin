@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../domain/models/index.dart';
@@ -88,6 +89,68 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final authState = ref.watch(authStateProvider);
+    final isLoggedIn = authState.value?.id.isNotEmpty ?? false;
+
+    if (!isLoggedIn) {
+      return Scaffold(
+        backgroundColor: AppTheme.backgroundOf(context),
+        appBar: AppBar(
+          backgroundColor: AppTheme.backgroundOf(context),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+            onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+          ),
+          title: Text('Chat', style: theme.textTheme.titleLarge),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.chat_bubble_outline,
+                  size: 56,
+                  color: AppTheme.primaryGreen,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Belum masuk',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Masuk untuk melihat percakapan dengan cleaner Anda.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondaryOf(context),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => context.push('/login'),
+                      child: const Text('Masuk'),
+                    ),
+                    const SizedBox(width: 12),
+                    FilledButton(
+                      onPressed: () => context.push('/register'),
+                      child: const Text('Daftar'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
@@ -123,12 +186,26 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.call_outlined, size: 24),
-            onPressed: () {},
+            onPressed: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(
+                  content: Text('Panggilan cleaner belum tersedia.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              ),
             tooltip: 'Call',
           ),
           IconButton(
             icon: const Icon(Icons.more_vert, size: 24),
-            onPressed: () {},
+            onPressed: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(
+                  content: Text('Opsi chat belum tersedia.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              ),
             tooltip: 'More',
           ),
         ],
@@ -256,6 +333,8 @@ class _MessageBubble extends StatelessWidget {
                   if (!message.isFromMe)
                     Text(
                       message.senderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: AppTheme.primaryGreen,
