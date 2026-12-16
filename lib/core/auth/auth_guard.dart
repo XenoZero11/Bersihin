@@ -20,6 +20,9 @@ const Set<String> publicRoutes = <String>{
   // jadi tidak dialihkan paksa ke /login.
   '/bookings',
   '/profile',
+  // Chat punya state "belum masuk" sendiri (dengan CTA Masuk/Daftar), jadi
+  // tab Chat tidak boleh dialihkan paksa ke /login.
+  '/messages',
 };
 
 /// Rute alur pemesanan yang wajib login.
