@@ -16,7 +16,7 @@ class CheckoutScreen extends ConsumerWidget {
     final bookingFlow = ref.watch(bookingFlowProvider);
     final notifier = ref.watch(bookingFlowProvider.notifier);
 
-    if (!notifier.isValid) {
+    if (!notifier.canOpenCheckout) {
       return Scaffold(
         appBar: AppBar(title: const Text('Checkout')),
         body: const Center(child: Text('Please complete all previous steps')),
@@ -234,7 +234,9 @@ class CheckoutScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => context.push('/payment'),
+              onPressed: notifier.isReadyToPay
+                  ? () => context.push('/payment')
+                  : null,
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),

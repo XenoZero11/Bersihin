@@ -160,14 +160,21 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
 
   bool get hasPromo => discount > 0;
 
-  bool get isValid {
+  /// Semua langkah sebelum layar /checkout sudah lengkap.
+  ///
+  /// Metode pembayaran **tidak** termasuk: metode pembayaran dipilih di layar
+  /// /checkout sendiri, sehingga memasukkannya di sini akan mengunci halaman
+  /// tersebut (deadlock: gerbang butuh isian yang baru tersedia di dalam).
+  bool get canOpenCheckout {
     return state.selectedPlaceType != null &&
            state.selectedPlaceSize != null &&
            state.selectedService != null &&
            state.selectedDate != null &&
-           state.selectedTimeSlot != null &&
-           state.selectedPaymentMethod != null;
+           state.selectedTimeSlot != null;
   }
+
+  /// Pesanan siap dibayar: langkah sebelumnya lengkap dan metode bayar dipilih.
+  bool get isReadyToPay => canOpenCheckout && state.selectedPaymentMethod != null;
 
   DateTime? get selectedDateTime {
     if (state.selectedDate != null && state.selectedTimeSlot != null) {

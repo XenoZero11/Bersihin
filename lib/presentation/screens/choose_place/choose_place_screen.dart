@@ -72,17 +72,24 @@ class ChoosePlaceScreen extends ConsumerWidget {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 32),
-
-            // Continue button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => context.go('/address-picker?pick=1'),
-                child: const Text('Lanjut Pilih Alamat'),
-              ),
-            ),
           ],
+
+          const SizedBox(height: 32),
+
+          // Continue button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              // Tanpa tipe & ukuran tempat, langkah berikutnya (/customize)
+              // tidak bisa dirender, jadi tombol ditahan sampai keduanya
+              // terpilih. Tombol tetap tampil agar alurnya jelas.
+              onPressed: bookingFlow.selectedPlaceType != null &&
+                      bookingFlow.selectedPlaceSize != null
+                  ? () => context.go('/address-picker?pick=1')
+                  : null,
+              child: const Text('Lanjut Pilih Alamat'),
+            ),
+          ),
         ],
       ),
     );
