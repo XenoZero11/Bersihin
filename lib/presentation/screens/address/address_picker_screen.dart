@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/maps_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/models/address.dart';
 import '../../../domain/providers/address_provider.dart';
@@ -331,11 +332,16 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
   }
 
   Widget _buildSuggestions(ThemeData theme) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardOf(context),
+    // Memakai `Material` (bukan `Container` berwarna) supaya ListTile bisa
+    // melukis background & ripple pada ancestor Material yang sama; selain
+    // rapi secara visual, Flutter juga melempar assertion bila ListTile
+    // berada di dalam wadah berwarna non-Material.
+    return Material(
+      color: AppTheme.cardOf(context),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.dividerOf(context)),
+        side: BorderSide(color: AppTheme.dividerOf(context)),
       ),
       child: Column(
         children: [
@@ -373,11 +379,15 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
   }
 
   Widget _buildMapPreview(ThemeData theme) {
+    // `GoogleMap` tidak boleh dibuat tanpa kunci API: SDK Maps melempar
+    // IllegalStateException di thread native dan mematikan proses, sehingga
+    // error-nya tidak bisa ditangkap Dart. Tanpa kunci, tampilkan placeholder.
+    final canShowMap = _hasCoordinate && MapsConfig.isConfigured;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
         height: 200,
-        child: _hasCoordinate
+        child: canShowMap
             ? GoogleMap(
                 initialCameraPosition: CameraPosition(
                   target: LatLng(_latitude, _longitude),
@@ -408,11 +418,23 @@ class _AddressPickerScreenState extends ConsumerState<AddressPickerScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Pilih lokasi untuk melihat peta',
+                      _hasCoordinate
+                          ? 'Koordinat tersimpan'
+                          : 'Pilih lokasi untuk melihat peta',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
+                    if (_hasCoordinate) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '${_latitude.toStringAsFixed(5)}, '
+                        '${_longitude.toStringAsFixed(5)}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondaryOf(context),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

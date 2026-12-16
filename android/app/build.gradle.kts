@@ -1,7 +1,43 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Kunci Google Maps untuk layar alamat. Kunci tidak di-commit; nilainya dibaca
+// dari salah satu sumber berikut (yang pertama terisi menang):
+//
+// 1. `--dart-define=MAPS_API_KEY=...` saat `flutter run`/`flutter build`.
+//    Flutter meneruskannya ke Gradle sebagai properti `dart-defines` berupa
+//    daftar entri base64.
+// 2. `MAPS_API_KEY=...` di `android/local.properties` (sudah di-gitignore).
+//
+// Ambang kosong berarti aplikasi tetap jalan dengan placeholder peta, tanpa
+// pernah membuat `MapView` (lihat lib/core/config/maps_config.dart).
+val mapsApiKey: String = run {
+    fun decodeDartDefines(raw: String?): String {
+        val entries = raw?.split(',') ?: return ""
+        for (entry in entries) {
+            val decoded = try {
+                String(Base64.getDecoder().decode(entry), Charsets.UTF_8)
+            } catch (error: IllegalArgumentException) {
+                continue
+            }
+            val prefix = "MAPS_API_KEY="
+            if (decoded.startsWith(prefix)) return decoded.removePrefix(prefix).trim()
+        }
+        return ""
+    }
+
+    val fromProperties = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }.getProperty("MAPS_API_KEY")?.trim().orEmpty()
+
+    fromProperties.ifEmpty { decodeDartDefines(project.findProperty("dart-defines") as String?) }
 }
 
 android {
@@ -27,6 +63,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Dipakai AndroidManifest.xml pada <meta-data com.google.android.geo.API_KEY>.
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     buildTypes {

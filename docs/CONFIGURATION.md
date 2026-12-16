@@ -34,6 +34,27 @@ flutter run `
 | `FIREBASE_AUTH_DOMAIN` | *(kosong)* | `lib/core/config/firebase_config.dart` | Opsional, dipakai untuk redirect auth web. |
 | `FIREBASE_STORAGE_BUCKET` | *(kosong)* | `lib/core/config/firebase_config.dart` | Opsional. |
 | `GOOGLE_SERVER_CLIENT_ID` | *(kosong)* | `lib/core/auth/auth_repository.dart` | Client ID OAuth dari Google Cloud Console (bukan client ID Android). |
+| `MAPS_API_KEY` | *(kosong)* | `lib/core/config/maps_config.dart`, `android/app/build.gradle.kts` | Kunci Google Maps Android. Lihat bagian [Google Maps](#google-maps). |
+
+## Google Maps
+
+Layar alamat (`/address-picker`) menampilkan peta setelah lokasi dipilih.
+Tanpa kunci, aplikasi **tidak** membuat `MapView`: widget peta diganti
+placeholder berisi koordinat. Ini disengaja — membuat `MapView` tanpa kunci
+membuat SDK Maps melempar `IllegalStateException` di thread native, dan
+prosesnya langsung dihentikan (tidak bisa ditangkap Dart).
+
+Kunci bisa diberikan lewat dua jalur:
+
+1. `--dart-define=MAPS_API_KEY=AIza...` — nilai yang sama diteruskan Flutter
+   ke Gradle dan dibaca `android/app/build.gradle.kts`.
+2. `MAPS_API_KEY=AIza...` di `android/local.properties` (berkas ini sudah
+   di-gitignore dan lebih nyaman bila tidak ingin mengulang flag).
+
+`build.gradle.kts` mengisi `manifestPlaceholders["mapsApiKey"]`, yang dipakai
+`AndroidManifest.xml` pada `<meta-data android:name="com.google.android.geo.API_KEY">`.
+Pastikan API **Maps SDK for Android** aktif untuk kunci tersebut, dan batasi
+pemakaiannya ke package `com.davai.bersihin`.
 
 ## Firebase
 
