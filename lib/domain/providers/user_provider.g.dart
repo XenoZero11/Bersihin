@@ -8,27 +8,15 @@ part of 'user_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Profil pengguna yang sedang masuk.
-///
-/// Sumber datanya adalah [authStateProvider] (Firebase Auth), bukan data
-/// hardcoded. Selama pengguna belum masuk, nilai ini adalah profil kosong —
-/// layar yang membutuhkannya sudah dilindungi oleh `authGuardProvider`.
+/// Profil pengguna (mock data untuk mode tanpa login).
 
 @ProviderFor(CurrentUserNotifier)
 final currentUserProvider = CurrentUserNotifierProvider._();
 
-/// Profil pengguna yang sedang masuk.
-///
-/// Sumber datanya adalah [authStateProvider] (Firebase Auth), bukan data
-/// hardcoded. Selama pengguna belum masuk, nilai ini adalah profil kosong —
-/// layar yang membutuhkannya sudah dilindungi oleh `authGuardProvider`.
+/// Profil pengguna (mock data untuk mode tanpa login).
 final class CurrentUserNotifierProvider
     extends $NotifierProvider<CurrentUserNotifier, User> {
-  /// Profil pengguna yang sedang masuk.
-  ///
-  /// Sumber datanya adalah [authStateProvider] (Firebase Auth), bukan data
-  /// hardcoded. Selama pengguna belum masuk, nilai ini adalah profil kosong —
-  /// layar yang membutuhkannya sudah dilindungi oleh `authGuardProvider`.
+  /// Profil pengguna (mock data untuk mode tanpa login).
   CurrentUserNotifierProvider._()
       : super(
           from: null,
@@ -57,13 +45,9 @@ final class CurrentUserNotifierProvider
 }
 
 String _$currentUserNotifierHash() =>
-    r'bfa43ac4aa28b589545f179d6088e6b34c58ee07';
+    r'b165957f51c60ae20fdefa151defe4b0ea7eb6b0';
 
-/// Profil pengguna yang sedang masuk.
-///
-/// Sumber datanya adalah [authStateProvider] (Firebase Auth), bukan data
-/// hardcoded. Selama pengguna belum masuk, nilai ini adalah profil kosong —
-/// layar yang membutuhkannya sudah dilindungi oleh `authGuardProvider`.
+/// Profil pengguna (mock data untuk mode tanpa login).
 
 abstract class _$CurrentUserNotifier extends $Notifier<User> {
   User build();

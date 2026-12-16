@@ -1,8 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../core/auth/auth_repository.dart';
-
 part 'user_provider.freezed.dart';
 part 'user_provider.g.dart';
 
@@ -24,15 +22,26 @@ abstract class User with _$User {
   }) = _User;
 }
 
-/// Profil pengguna yang sedang masuk.
-///
-/// Sumber datanya adalah [authStateProvider] (Firebase Auth), bukan data
-/// hardcoded. Selama pengguna belum masuk, nilai ini adalah profil kosong —
-/// layar yang membutuhkannya sudah dilindungi oleh `authGuardProvider`.
+/// Profil pengguna (mock data untuk mode tanpa login).
 @riverpod
 class CurrentUserNotifier extends _$CurrentUserNotifier {
   @override
-  User build() => ref.watch(authStateProvider).value ?? emptyUser;
+  User build() => _mockUser;
+
+  static const User _mockUser = User(
+    id: 'user_mock_001',
+    name: 'Ilham Pratama',
+    email: 'ilham@example.com',
+    phone: '081234567890',
+    location: 'Jakarta Selatan',
+    bookingsCount: 3,
+    rating: 4.8,
+    vouchersCount: 2,
+    avatarUrl: '',
+    address: 'Jl. Sudirman No. 123, Jakarta Selatan',
+    totalBookings: 3,
+    vouchers: <String>['WELCOME20', 'CLEAN10'],
+  );
 
   void updateLocation(String location) {
     state = state.copyWith(location: location, address: location);
@@ -47,9 +56,6 @@ class CurrentUserNotifier extends _$CurrentUserNotifier {
 
   /// Memperbarui data profil yang bisa diedit pengguna (nama, email, alamat,
   /// avatar). Nilai `null` berarti "jangan ubah".
-  ///
-  /// Catatan: perubahan hanya disimpan di state lokal karena backend profil
-  /// belum tersedia; `AuthRepository` tetap menjadi sumber identitas.
   void updateProfile({
     String? name,
     String? email,
@@ -68,19 +74,3 @@ class CurrentUserNotifier extends _$CurrentUserNotifier {
     );
   }
 }
-
-/// Profil kosong untuk kondisi belum masuk / data profil belum tersedia.
-const User emptyUser = User(
-  id: '',
-  name: '',
-  email: '',
-  phone: '',
-  location: '',
-  bookingsCount: 0,
-  rating: 0,
-  vouchersCount: 0,
-  avatarUrl: '',
-  address: '',
-  totalBookings: 0,
-  vouchers: <String>[],
-);

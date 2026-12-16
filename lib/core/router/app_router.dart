@@ -4,9 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../presentation/screens/addons/addons_screen.dart';
 import '../../presentation/screens/address/address_list_screen.dart';
 import '../../presentation/screens/address/address_picker_screen.dart';
-import '../../presentation/screens/auth/forgot_password_screen.dart';
-import '../../presentation/screens/auth/login_screen.dart';
-import '../../presentation/screens/auth/register_screen.dart';
 import '../../presentation/screens/bookings/bookings_screen.dart';
 import '../../presentation/screens/checkout/checkout_screen.dart';
 import '../../presentation/screens/choose_place/choose_place_screen.dart';
@@ -29,39 +26,18 @@ import '../../presentation/screens/settings/theme_screen.dart';
 import '../../presentation/screens/track/track_screen.dart';
 import '../../presentation/screens/vouchers/voucher_screen.dart';
 import '../../domain/models/address.dart';
-import '../auth/auth_guard.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final guard = ref.watch(authGuardProvider);
-  final refreshNotifier = ref.watch(authRefreshListenableProvider);
-
   return GoRouter(
     initialLocation: '/',
     debugLogDiagnostics: true,
-    refreshListenable: refreshNotifier,
     routes: [
       GoRoute(
         path: '/',
         name: 'home',
         builder: (context, state) => const HomeScreen(),
       ),
-      // --- Autentikasi (publik) ---
-      GoRoute(
-        path: '/login',
-        name: 'login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/register',
-        name: 'register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
-        path: '/forgot-password',
-        name: 'forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
-      ),
-      // --- Alur pemesanan (wajib login) ---
+      // --- Alur pemesanan ---
       GoRoute(
         path: '/choose-place',
         name: 'choose-place',
@@ -195,6 +171,5 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PrivacyScreen(),
       ),
     ],
-    redirect: (context, state) => guard.call(state),
   );
 });

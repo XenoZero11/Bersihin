@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../domain/providers/user_provider.dart';
@@ -13,7 +12,6 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
-    final isLoggedIn = user.id.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
@@ -21,12 +19,11 @@ class ProfileScreen extends ConsumerWidget {
         backgroundColor: AppTheme.backgroundOf(context),
         title: Text('Profil', style: theme.textTheme.titleLarge),
         actions: [
-          if (isLoggedIn)
-            IconButton(
-              icon: const Icon(Icons.settings_outlined, size: 24),
-              onPressed: () => context.push('/settings/personal-info'),
-              tooltip: 'Pengaturan',
-            ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined, size: 24),
+            onPressed: () => context.push('/settings/personal-info'),
+            tooltip: 'Pengaturan',
+          ),
         ],
       ),
       body: ListView(
@@ -94,207 +91,114 @@ class ProfileScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (isLoggedIn)
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.star, color: Colors.amber, size: 18),
-                          const SizedBox(width: 4),
-                          Text(
-                            user.rating.toStringAsFixed(1),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.star, color: Colors.amber, size: 18),
+                        const SizedBox(width: 4),
+                        Text(
+                          user.rating.toStringAsFixed(1),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
-                      ),
-                      Text(
-                        '${user.totalBookings} Pesanan',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textSecondaryOf(context),
                         ),
+                      ],
+                    ),
+                    Text(
+                      '${user.totalBookings} Pesanan',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppTheme.textSecondaryOf(context),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // Stats row - only show if logged in
-          if (isLoggedIn) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.confirmation_number_outlined,
-                    value: user.totalBookings.toString(),
-                    label: 'Pesanan',
-                  ),
+          // Stats row
+          Row(
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.confirmation_number_outlined,
+                  value: user.totalBookings.toString(),
+                  label: 'Pesanan',
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.star_outline,
-                    value: user.rating.toStringAsFixed(1),
-                    label: 'Rating',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    icon: Icons.card_giftcard_outlined,
-                    value: user.vouchersCount.toString(),
-                    label: 'Voucher',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            // Menu sections
-            _MenuSection(
-              title: 'Akun',
-              items: [
-                _MenuItem(
-                  icon: Icons.person_outline,
-                  label: 'Informasi pribadi',
-                  onTap: () => context.push('/settings/personal-info'),
-                ),
-                _MenuItem(
-                  icon: Icons.location_on_outlined,
-                  label: 'Alamat tersimpan',
-                  onTap: () => context.push('/settings/addresses'),
-                ),
-                _MenuItem(
-                  icon: Icons.payment_outlined,
-                  label: 'Metode pembayaran',
-                  onTap: () => context.push('/settings/payment-methods'),
-                ),
-                _MenuItem(
-                  icon: Icons.brightness_6_outlined,
-                  label: 'Tampilan (Tema)',
-                  onTap: () => context.push('/settings/theme'),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            _MenuSection(
-              title: 'Bantuan',
-              items: [
-                _MenuItem(
-                  icon: Icons.help_outline,
-                  label: 'Bantuan & dukungan',
-                  onTap: () => context.push('/settings/help-support'),
-                ),
-                _MenuItem(
-                  icon: Icons.article_outlined,
-                  label: 'Syarat & ketentuan',
-                  onTap: () => context.push('/settings/terms'),
-                ),
-                _MenuItem(
-                  icon: Icons.privacy_tip_outlined,
-                  label: 'Kebijakan privasi',
-                  onTap: () => context.push('/settings/privacy'),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            _MenuSection(
-              title: '',
-              items: [
-                _MenuItem(
-                  icon: Icons.logout,
-                  label: 'Keluar',
-                  onTap: () => _confirmSignOut(context, ref),
-                  isDestructive: true,
-                ),
-              ],
-            ),
-          ] else ...[
-            // Not logged in - show login prompt
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppTheme.cardOf(context),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppTheme.dividerOf(context)),
               ),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.person_outline,
-                    size: 48,
-                    color: AppTheme.primaryGreen,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Belum masuk',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Masuk atau daftar untuk melihat pesanan, alamat tersimpan, dan metode pembayaran.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.textSecondaryOf(context),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => context.push('/login'),
-                          child: const Text('Masuk'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => context.push('/register'),
-                          child: const Text('Daftar'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.star_outline,
+                  value: user.rating.toStringAsFixed(1),
+                  label: 'Rating',
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.card_giftcard_outlined,
+                  value: user.vouchersCount.toString(),
+                  label: 'Voucher',
+                ),
+              ),
+            ],
+          ),
 
-            const SizedBox(height: 16),
+          const SizedBox(height: 24),
 
-            // Help section still visible when not logged in
-            _MenuSection(
-              title: 'Bantuan',
-              items: [
-                _MenuItem(
-                  icon: Icons.help_outline,
-                  label: 'Bantuan & dukungan',
-                  onTap: () => context.push('/settings/help-support'),
-                ),
-                _MenuItem(
-                  icon: Icons.article_outlined,
-                  label: 'Syarat & ketentuan',
-                  onTap: () => context.push('/settings/terms'),
-                ),
-                _MenuItem(
-                  icon: Icons.privacy_tip_outlined,
-                  label: 'Kebijakan privasi',
-                  onTap: () => context.push('/settings/privacy'),
-                ),
-              ],
-            ),
-          ],
+          // Menu sections
+          _MenuSection(
+            title: 'Akun',
+            items: [
+              _MenuItem(
+                icon: Icons.person_outline,
+                label: 'Informasi pribadi',
+                onTap: () => context.push('/settings/personal-info'),
+              ),
+              _MenuItem(
+                icon: Icons.location_on_outlined,
+                label: 'Alamat tersimpan',
+                onTap: () => context.push('/settings/addresses'),
+              ),
+              _MenuItem(
+                icon: Icons.payment_outlined,
+                label: 'Metode pembayaran',
+                onTap: () => context.push('/settings/payment-methods'),
+              ),
+              _MenuItem(
+                icon: Icons.brightness_6_outlined,
+                label: 'Tampilan (Tema)',
+                onTap: () => context.push('/settings/theme'),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          _MenuSection(
+            title: 'Bantuan',
+            items: [
+              _MenuItem(
+                icon: Icons.help_outline,
+                label: 'Bantuan & dukungan',
+                onTap: () => context.push('/settings/help-support'),
+              ),
+              _MenuItem(
+                icon: Icons.article_outlined,
+                label: 'Syarat & ketentuan',
+                onTap: () => context.push('/settings/terms'),
+              ),
+              _MenuItem(
+                icon: Icons.privacy_tip_outlined,
+                label: 'Kebijakan privasi',
+                onTap: () => context.push('/settings/privacy'),
+              ),
+            ],
+          ),
 
           const SizedBox(height: 32),
 
@@ -313,41 +217,6 @@ class ProfileScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
     );
-  }
-
-  /// Konfirmasi lalu keluar dari akun. Redirect ke /login ditangani
-  /// `authGuardProvider` (refreshListenable pada GoRouter).
-  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
-        content: const Text(
-          'Anda perlu masuk kembali untuk melihat pesanan dan melanjutkan pemesanan.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.errorRed),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-    try {
-      await ref.read(authRepositoryProvider).signOut();
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal keluar. Silakan coba lagi.')),
-      );
-    }
   }
 }
 
@@ -469,7 +338,7 @@ class _MenuItemTile extends StatelessWidget {
           children: [
             Icon(
               item.icon,
-              color: item.isDestructive ? AppTheme.errorRed : AppTheme.textSecondaryOf(context),
+              color: AppTheme.textSecondaryOf(context),
               size: 22,
             ),
             const SizedBox(width: 16),
@@ -478,14 +347,10 @@ class _MenuItemTile extends StatelessWidget {
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: item.isDestructive ? AppTheme.errorRed : null,
-                  fontWeight: item.isDestructive ? FontWeight.w500 : FontWeight.w400,
-                ),
+                style: theme.textTheme.bodyLarge,
               ),
             ),
-            if (!item.isDestructive)
-              Icon(Icons.chevron_right, color: AppTheme.textSecondaryOf(context)),
+            Icon(Icons.chevron_right, color: AppTheme.textSecondaryOf(context)),
           ],
         ),
       ),
@@ -497,12 +362,10 @@ class _MenuItem {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool isDestructive;
 
   _MenuItem({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.isDestructive = false,
   });
 }

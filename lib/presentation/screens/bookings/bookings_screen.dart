@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
@@ -17,11 +16,8 @@ class BookingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final authState = ref.watch(authStateProvider);
-    final isLoggedIn = authState.value?.id.isNotEmpty ?? false;
     final activeBooking = ref.watch(activeBookingProvider);
-
-    final history = isLoggedIn ? _historyBookings : <Booking>[];
+    final history = _historyBookings;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
@@ -44,117 +40,63 @@ class BookingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            if (!isLoggedIn) ...[
-              // Not logged in - show login prompt
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppTheme.cardOf(context),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.dividerOf(context)),
+            if (activeBooking != null) ...[
+              _SectionLabel(label: 'Berlangsung'),
+              const SizedBox(height: 10),
+              _BookingCard(
+                booking: activeBooking,
+                isActive: true,
+                onTap: () => context.push('/track/${activeBooking.id}'),
+              ),
+              const SizedBox(height: 22),
+            ],
+            _SectionLabel(label: 'Riwayat'),
+            const SizedBox(height: 10),
+            if (history.isEmpty)
+              EmptyState(
+                icon: Icons.cleaning_services_outlined,
+                title: 'Belum ada riwayat',
+                message: activeBooking == null
+                    ? 'Pesanan yang sudah selesai akan muncul di sini.'
+                    : 'Selesaikan pesanan berjalanmu untuk melihat riwayat.',
+              )
+            else
+              ...history.map(
+                (booking) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _BookingCard(
+                    booking: booking,
+                    isActive: false,
+                    onTap: () => context.push('/track/${booking.id}'),
+                  ),
                 ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      size: 48,
-                      color: AppTheme.primaryGreen,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Belum masuk',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Masuk untuk melihat pesanan aktif dan riwayat kebersihan.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+              ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.cardOf(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.dividerOf(context)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.auto_awesome_outlined,
+                    color: AppTheme.primaryGreen,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Butuh bersih-bersih lagi? Tekan tombol booking di Home.',
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => context.push('/login'),
-                            child: const Text('Masuk'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => context.push('/register'),
-                            child: const Text('Daftar'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ] else ...[
-              if (activeBooking != null) ...[
-                _SectionLabel(label: 'Berlangsung'),
-                const SizedBox(height: 10),
-                _BookingCard(
-                  booking: activeBooking,
-                  isActive: true,
-                  onTap: () => context.push('/track/${activeBooking.id}'),
-                ),
-                const SizedBox(height: 22),
-              ],
-              _SectionLabel(label: 'Riwayat'),
-              const SizedBox(height: 10),
-              if (history.isEmpty)
-                EmptyState(
-                  icon: Icons.cleaning_services_outlined,
-                  title: 'Belum ada riwayat',
-                  message: activeBooking == null
-                      ? 'Pesanan yang sudah selesai akan muncul di sini.'
-                      : 'Selesaikan pesanan berjalanmu untuk melihat riwayat.',
-                )
-              else
-                ...history.map(
-                  (booking) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _BookingCard(
-                      booking: booking,
-                      isActive: false,
-                      onTap: () => context.push('/track/${booking.id}'),
-                    ),
                   ),
-                ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.cardOf(context),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.dividerOf(context)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome_outlined,
-                      color: AppTheme.primaryGreen,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Butuh bersih-bersih lagi? Tekan tombol booking di Home.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textSecondaryOf(context),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ],
+            ),
           ],
         ),
       ),

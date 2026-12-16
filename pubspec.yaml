@@ -29,13 +29,8 @@ dependencies:
   uuid: ^4.5.1
   webview_flutter: ^4.14.1
   qr_flutter: ^4.1.0
-  # Auth & API foundation
-  firebase_core: ^5.2.0
-  firebase_auth: ^7.1.0
-  firebase_messaging: ^17.1.0
-  google_sign_in: ^7.2.0
+  # API foundation: token storage untuk header Authorization ApiClient.
   flutter_secure_storage: ^11.2.0
-  permission_handler: ^13.1.1
   crypto: ^3.0.8
   # Alamat & lokasi: peta, GPS, geocoding, dan autocomplete pencarian tempat.
   google_maps_flutter: ^2.9.0
