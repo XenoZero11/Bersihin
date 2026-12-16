@@ -116,8 +116,8 @@ class MidtransConfig {
   /// Indonesian hint shown as a banner on the payment screen while the keys
   /// are placeholders, so a tester is never surprised by a 401.
   String? get configWarning => usesPlaceholderKeys
-      ? 'Mode sandbox: kunci Midtrans belum diisi. Transaksi akan gagal sampai '
-          'MIDTRANS_CLIENT_KEY dan MIDTRANS_MERCHANT_ID diisi.'
+      ? 'Mode demo: kunci Midtrans belum diisi, pembayaran disimulasikan di '
+          'perangkat ini.'
       : null;
 
   MidtransConfig copyWith({

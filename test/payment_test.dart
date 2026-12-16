@@ -372,6 +372,68 @@ void main() {
       expect(repository.service, same(service));
       expect(repository.newOrderId(), startsWith('BR-'));
     });
+
+    group('mode demo', () {
+      // Kunci placeholder = tidak ada jaringan sama sekali: transaksi dibangun
+      // lokal supaya alur pemesanan tetap bisa disimulasikan di emulator.
+      PaymentRepository demoRepository({
+        Duration demoDelay = const Duration(seconds: 2),
+      }) =>
+          PaymentRepository(
+            service: MidtransService(config: MidtransConfig.sandbox),
+            demoDelay: demoDelay,
+          );
+
+      test('tidak memanggil jaringan dan menghasilkan orderId DEMO', () async {
+        final repository = demoRepository();
+        expect(repository.isDemoMode, isTrue);
+
+        final orderId = repository.newOrderId();
+        expect(orderId, startsWith('DEMO-'));
+
+        final response = await repository.createPayment(
+          orderId: orderId,
+          amount: 150000,
+          items: const [
+            PaymentItem(id: 'svc', name: 'Deep Cleaning', price: 150000),
+          ],
+          channels: const [PaymentChannel.gopay],
+        );
+
+        expect(response.orderId, orderId);
+        expect(response.redirectUrl, isNull);
+        expect(response.instructions, isEmpty);
+      });
+
+      test('resolve status settlement setelah jeda', () async {
+        final repository = demoRepository(
+          demoDelay: const Duration(milliseconds: 10),
+        );
+        final orderId = repository.newOrderId();
+        await repository.createPayment(orderId: orderId, amount: 150000);
+
+        TransactionStatusResponse? update;
+        final status = await repository.waitForFinalStatus(
+          orderId,
+          onUpdate: (value) => update = value,
+        );
+
+        expect(status.orderId, orderId);
+        expect(status.status, TransactionStatus.settlement);
+        expect(status.isSuccess, isTrue);
+        expect(status.grossAmount, 150000);
+        expect(status.statusCode, '200');
+        expect(update, isNotNull, reason: 'onUpdate harus dipanggil sekali');
+      });
+
+      test('kunci sungguhan tetap memakai jalur API', () {
+        final repository = PaymentRepository(
+          service: MidtransService(config: _testConfig()),
+        );
+        expect(repository.isDemoMode, isFalse);
+        expect(repository.newOrderId(), startsWith('BR-'));
+      });
+    });
   });
 
   group('MidtransConfig', () {

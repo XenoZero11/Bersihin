@@ -16,15 +16,32 @@ class PaymentRepository {
     required MidtransService service,
     Duration pollInterval = const Duration(seconds: 3),
     Duration pollTimeout = const Duration(minutes: 5),
+    Duration demoDelay = const Duration(seconds: 2),
   })  : _service = service,
         _pollInterval = pollInterval,
-        _pollTimeout = pollTimeout;
+        _pollTimeout = pollTimeout,
+        _demoDelay = demoDelay;
 
   final MidtransService _service;
   final Duration _pollInterval;
   final Duration _pollTimeout;
+  final Duration _demoDelay;
+
+  /// Nominal per `orderId` saat mode demo. Di mode ini status transaksi dibaca
+  /// dari memori, bukan dari Midtrans, sehingga nominalnya harus disimpan
+  /// sendiri agar `TransactionStatusResponse.grossAmount` tetap benar.
+  final Map<String, int> _demoAmounts = <String, int>{};
 
   MidtransService get service => _service;
+
+  /// True selama kunci Midtrans masih placeholder (default repo ini).
+  ///
+  /// Pada kondisi itu Snap selalu menjawab 401, jadi alur pemesanan akan
+  /// mentok di layar pembayaran. Mode demo menggantinya dengan transaksi lokal
+  /// supaya seluruh alur bisa diuji di emulator tanpa kunci sungguhan. Begitu
+  /// kunci asli dipasang lewat `--dart-define`, properti ini bernilai false dan
+  /// jalur API normal dipakai kembali.
+  bool get isDemoMode => _service.config.usesPlaceholderKeys;
 
   /// Creates a Snap transaction for a booking and returns the redirect URL /
   /// QRIS payload the payment screen renders.
@@ -54,6 +71,16 @@ class PaymentRepository {
       unfinishUrl: unfinishUrl,
       errorUrl: errorUrl,
     );
+
+    if (isDemoMode) {
+      // Tanpa jaringan: token palsu tapi transaksi tetap dicatat supaya
+      // status yang dibaca nanti membawa nominal yang benar.
+      if (amount > 0) _demoAmounts[orderId] = amount;
+      return Future<PaymentResponse>.value(
+        PaymentResponse(orderId: orderId, token: 'demo-token-$orderId'),
+      );
+    }
+
     return _service.createTransaction(request);
   }
 
@@ -73,6 +100,20 @@ class PaymentRepository {
     void Function(TransactionStatusResponse status)? onUpdate,
     Duration? timeout,
   }) async {
+    if (isDemoMode) {
+      // Simulasi pembayaran: tidak ada Snap/webhook yang bisa mengonfirmasi,
+      // jadi setelah jeda pendek transaksi dianggap sudah dibayar.
+      await Future<void>.delayed(_demoDelay);
+      final settled = TransactionStatusResponse(
+        orderId: orderId,
+        status: TransactionStatus.settlement,
+        grossAmount: _demoAmounts[orderId] ?? 0,
+        statusCode: '200',
+      );
+      onUpdate?.call(settled);
+      return settled;
+    }
+
     final deadline = DateTime.now().add(timeout ?? _pollTimeout);
     TransactionStatusResponse? last;
 
@@ -103,7 +144,12 @@ class PaymentRepository {
     return PaymentOutcome.pending;
   }
 
-  String newOrderId() => _service.generateOrderId();
+  /// Order id baru. Di mode demo diberi awalan `DEMO-` agar jelas di log dan
+  /// di layar bahwa transaksi ini tidak pernah menyentuh Midtrans.
+  String newOrderId() {
+    final orderId = _service.generateOrderId();
+    return isDemoMode ? 'DEMO-$orderId' : orderId;
+  }
 
   bool verifyWebhookSignature({
     required String orderId,

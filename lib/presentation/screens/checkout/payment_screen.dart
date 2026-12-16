@@ -288,7 +288,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildOrderSummary(theme, booking, notifier, methods.length),
+          _buildOrderSummary(theme, booking, notifier, methods.length,
+              isDemoMode: config.usesPlaceholderKeys),
           if (config.configWarning != null) _buildSandboxBanner(theme, config.configWarning!),
           const SizedBox(height: 24),
           Text('Pilih metode pembayaran', style: theme.textTheme.titleSmall),
@@ -415,8 +416,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     ThemeData theme,
     BookingFlowState booking,
     BookingFlowNotifier notifier,
-    int count,
-  ) {
+    int count, {
+    bool isDemoMode = false,
+  }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -426,7 +428,15 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Ringkasan pesanan', style: theme.textTheme.titleSmall),
+          Row(
+            children: [
+              Text('Ringkasan pesanan', style: theme.textTheme.titleSmall),
+              if (isDemoMode) ...[
+                const SizedBox(width: 8),
+                _buildDemoBadge(theme),
+              ],
+            ],
+          ),
           const SizedBox(height: 12),
           _SummaryRow(
             label: booking.selectedService?.name ?? 'Layanan',
@@ -454,6 +464,23 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.textSecondaryOf(context)),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDemoBadge(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppTheme.infoBlue.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        'Mode demo',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: AppTheme.infoBlue,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
