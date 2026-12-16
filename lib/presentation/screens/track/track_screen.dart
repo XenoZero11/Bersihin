@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,14 +8,47 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
 
-class TrackScreen extends ConsumerWidget {
+/// Layar pelacakan pesanan.
+///
+/// Selama layar ini terbuka, status pesanan maju sendiri setiap [demoStep]
+/// (mode demo: tidak ada cleaner sungguhan yang mengubah status). Timer berhenti
+/// begitu status `completed` supaya tidak ada perubahan tak berujung.
+class TrackScreen extends ConsumerStatefulWidget {
   final String bookingId;
 
   const TrackScreen({super.key, required this.bookingId});
 
+  /// Jeda antar perubahan status di mode demo.
+  static const Duration demoStep = Duration(seconds: 8);
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrackScreen> createState() => _TrackScreenState();
+}
+
+class _TrackScreenState extends ConsumerState<TrackScreen> {
+  Timer? _statusTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _statusTimer = Timer.periodic(TrackScreen.demoStep, (_) {
+      if (!mounted) return;
+      final status = ref.read(activeBookingProvider)?.status;
+      if (status == null || status is BookingCompleted) return;
+      ref.read(activeBookingProvider.notifier).advanceStatus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _statusTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bookingId = widget.bookingId;
     final activeBooking = ref.watch(activeBookingProvider);
 
     // Mock data for demo - using actual Booking model fields
@@ -109,7 +144,7 @@ class TrackScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Your cleaner is coming!',
+                  _headlineFor(booking.status),
                   style: theme.textTheme.displaySmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -160,8 +195,19 @@ class TrackScreen extends ConsumerWidget {
               children: [
                 CircleAvatar(
                   radius: 30,
-                  backgroundImage: NetworkImage(booking.cleaner.avatarUrl),
+                  // Mode demo/offline tidak punya URL avatar: jangan bikin
+                  // NetworkImage('') yang akan melempar error 400.
+                  backgroundImage: booking.cleaner.avatarUrl.trim().isEmpty
+                      ? null
+                      : NetworkImage(booking.cleaner.avatarUrl.trim()),
                   backgroundColor: AppTheme.dividerOf(context),
+                  child: booking.cleaner.avatarUrl.trim().isEmpty
+                      ? Icon(
+                          Icons.person,
+                          size: 30,
+                          color: AppTheme.textSecondaryOf(context),
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -340,6 +386,15 @@ class TrackScreen extends ConsumerWidget {
     );
   }
 
+  String _headlineFor(BookingStatus status) {
+    return status.when(
+      confirmed: () => 'Booking confirmed',
+      cleanerOnWay: (_) => 'Your cleaner is coming!',
+      inProgress: (_) => 'Cleaning in progress',
+      completed: () => 'Cleaning completed',
+    );
+  }
+
   String _getStatusLabel(BookingStatus status) {
     return status.when(
       confirmed: () => 'CONFIRMED',
@@ -381,52 +436,56 @@ class TrackScreen extends ConsumerWidget {
         final isCurrent = index == currentStep;
         final isLast = index == steps.length - 1;
 
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: isCompleted || isCurrent ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
-                    shape: BoxShape.circle,
-                    border: Border.all(
+        // IntrinsicHeight memberi tinggi baris yang terbatas sehingga garis
+        // penghubung (Expanded) bisa mengisi sisa tinggi di dalam ListView.
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
                       color: isCompleted || isCurrent ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
-                      width: 2,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isCompleted || isCurrent ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      step['icon'] as IconData,
+                      color: isCompleted || isCurrent ? Colors.white : AppTheme.dividerOf(context),
+                      size: 14,
                     ),
                   ),
-                  child: Icon(
-                    step['icon'] as IconData,
-                    color: isCompleted || isCurrent ? Colors.white : AppTheme.dividerOf(context),
-                    size: 14,
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      color: index < currentStep ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
-                      margin: const EdgeInsets.symmetric(vertical: 8),
+                  if (!isLast)
+                    Expanded(
+                      child: Container(
+                        width: 2,
+                        color: index < currentStep ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 24),
-                child: Text(
-                  step['label'] as String,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isCompleted || isCurrent ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
-                    fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                ],
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+                  child: Text(
+                    step['label'] as String,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isCompleted || isCurrent ? AppTheme.textPrimaryOf(context) : AppTheme.textSecondaryOf(context),
+                      fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       }).toList(),
     );
