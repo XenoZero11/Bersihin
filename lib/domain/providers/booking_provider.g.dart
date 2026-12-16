@@ -8,19 +8,37 @@ part of 'booking_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Provider alur pemesanan.
+///
+/// **keepAlive wajib**: renderer Riverpod 4 membuat provider `@riverpod`
+/// auto-dispose secara default. Tanpa ini, state alur (tipe tempat, layanan,
+/// jadwal, metode bayar) dibuang begitu tidak ada layar yang mendengarkannya,
+/// sehingga langkah berikutnya mewarisi state kosong.
 
 @ProviderFor(BookingFlowNotifier)
 final bookingFlowProvider = BookingFlowNotifierProvider._();
 
+/// Provider alur pemesanan.
+///
+/// **keepAlive wajib**: renderer Riverpod 4 membuat provider `@riverpod`
+/// auto-dispose secara default. Tanpa ini, state alur (tipe tempat, layanan,
+/// jadwal, metode bayar) dibuang begitu tidak ada layar yang mendengarkannya,
+/// sehingga langkah berikutnya mewarisi state kosong.
 final class BookingFlowNotifierProvider
     extends $NotifierProvider<BookingFlowNotifier, BookingFlowState> {
+  /// Provider alur pemesanan.
+  ///
+  /// **keepAlive wajib**: renderer Riverpod 4 membuat provider `@riverpod`
+  /// auto-dispose secara default. Tanpa ini, state alur (tipe tempat, layanan,
+  /// jadwal, metode bayar) dibuang begitu tidak ada layar yang mendengarkannya,
+  /// sehingga langkah berikutnya mewarisi state kosong.
   BookingFlowNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'bookingFlowProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -42,7 +60,14 @@ final class BookingFlowNotifierProvider
 }
 
 String _$bookingFlowNotifierHash() =>
-    r'b05b67207150f4c69b77a2289961905911253c34';
+    r'27730886d0adbf763098529cccda62220100fa00';
+
+/// Provider alur pemesanan.
+///
+/// **keepAlive wajib**: renderer Riverpod 4 membuat provider `@riverpod`
+/// auto-dispose secara default. Tanpa ini, state alur (tipe tempat, layanan,
+/// jadwal, metode bayar) dibuang begitu tidak ada layar yang mendengarkannya,
+/// sehingga langkah berikutnya mewarisi state kosong.
 
 abstract class _$BookingFlowNotifier extends $Notifier<BookingFlowState> {
   BookingFlowState build();
@@ -59,18 +84,31 @@ abstract class _$BookingFlowNotifier extends $Notifier<BookingFlowState> {
   }
 }
 
+/// Booking yang sedang berjalan.
+///
+/// **keepAlive wajib**: sama seperti [BookingFlowNotifier], booking aktif harus
+/// bertahan saat pengguna berpindah layar (track -> bookings -> rating).
+
 @ProviderFor(ActiveBookingNotifier)
 final activeBookingProvider = ActiveBookingNotifierProvider._();
 
+/// Booking yang sedang berjalan.
+///
+/// **keepAlive wajib**: sama seperti [BookingFlowNotifier], booking aktif harus
+/// bertahan saat pengguna berpindah layar (track -> bookings -> rating).
 final class ActiveBookingNotifierProvider
     extends $NotifierProvider<ActiveBookingNotifier, Booking?> {
+  /// Booking yang sedang berjalan.
+  ///
+  /// **keepAlive wajib**: sama seperti [BookingFlowNotifier], booking aktif harus
+  /// bertahan saat pengguna berpindah layar (track -> bookings -> rating).
   ActiveBookingNotifierProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'activeBookingProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -92,7 +130,12 @@ final class ActiveBookingNotifierProvider
 }
 
 String _$activeBookingNotifierHash() =>
-    r'9bb31b9723d01deeccc51b20b07a9b0c4a5577f6';
+    r'e2083764712c75b68f22f1cd5a35b61c6e5fed7b';
+
+/// Booking yang sedang berjalan.
+///
+/// **keepAlive wajib**: sama seperti [BookingFlowNotifier], booking aktif harus
+/// bertahan saat pengguna berpindah layar (track -> bookings -> rating).
 
 abstract class _$ActiveBookingNotifier extends $Notifier<Booking?> {
   Booking? build();

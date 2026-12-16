@@ -26,7 +26,13 @@ abstract class BookingFlowState with _$BookingFlowState {
   }) = _BookingFlowState;
 }
 
-@riverpod
+/// Provider alur pemesanan.
+///
+/// **keepAlive wajib**: renderer Riverpod 4 membuat provider `@riverpod`
+/// auto-dispose secara default. Tanpa ini, state alur (tipe tempat, layanan,
+/// jadwal, metode bayar) dibuang begitu tidak ada layar yang mendengarkannya,
+/// sehingga langkah berikutnya mewarisi state kosong.
+@Riverpod(keepAlive: true)
 class BookingFlowNotifier extends _$BookingFlowNotifier {
   @override
   BookingFlowState build() => const BookingFlowState();
@@ -190,15 +196,71 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
   }
 
   void confirmBooking() {
-    // In a real app, this would create the booking via API
-    // For now, we just navigate to tracking - handled in UI
+    final service = state.selectedService;
+    final placeType = state.selectedPlaceType;
+    final placeSize = state.selectedPlaceSize;
+    if (service == null || placeType == null || placeSize == null) return;
+
+    // Idempoten: selama masih ada pesanan berjalan, konfirmasi ulang tidak
+    // membuat pesanan kedua (mencegah pembayaran ganda membuat booking ganda).
+    final existing = ref.read(activeBookingProvider);
+    if (existing != null && existing.status is! BookingCompleted) return;
+
+    final now = DateTime.now();
+    final booking = Booking(
+      id: 'BR-${_two(now.year % 100)}${_two(now.month)}${_two(now.day)}-'
+          '${_two(now.hour)}${_two(now.minute)}${_two(now.second)}',
+      serviceName: service.name,
+      placeType: placeType.displayName,
+      placeSize: placeSize,
+      scheduledAt: selectedDateTime ?? now,
+      totalPrice: totalPrice,
+      status: const BookingStatus.cleanerOnWay(etaMinutes: 18),
+      cleaner: const Cleaner(
+        id: 'cleaner_1',
+        name: 'Nadia A.',
+        rating: 4.9,
+        jobsCompleted: 428,
+        avatarUrl: 'https://i.pravatar.cc/150?u=cleaner_1',
+        isOnline: true,
+      ),
+      checklist: _checklistFor(placeSize),
+      addons: state.selectedAddons,
+    );
+
+    ref.read(activeBookingProvider.notifier).setBooking(booking);
+  }
+
+  String _two(int value) => value.toString().padLeft(2, '0');
+
+  /// Checklist standar per jenis tempat. Jumlah kamar dibaca dari
+  /// [placeSize] ("3 rooms" -> 3 kamar), default satu kamar.
+  List<ChecklistItem> _checklistFor(String placeSize) {
+    final match = RegExp(r'\d+').firstMatch(placeSize);
+    final rooms = int.tryParse(match?.group(0) ?? '') ?? 1;
+    final names = <String>[
+      'Living room',
+      for (var i = 1; i <= (rooms < 1 ? 1 : rooms); i++) 'Bedroom $i',
+      'Bathroom',
+      'Kitchen',
+    ];
+    return [
+      for (var i = 0; i < names.length; i++)
+        ChecklistItem(id: 'check_${i + 1}', name: names[i], isCompleted: false),
+    ];
   }
 }
 
-@riverpod
+/// Booking yang sedang berjalan.
+///
+/// **keepAlive wajib**: sama seperti [BookingFlowNotifier], booking aktif harus
+/// bertahan saat pengguna berpindah layar (track -> bookings -> rating).
+@Riverpod(keepAlive: true)
 class ActiveBookingNotifier extends _$ActiveBookingNotifier {
   @override
   Booking? build() => null;
+
+  Booking? get current => state;
 
   void setBooking(Booking booking) {
     state = booking;
@@ -214,6 +276,40 @@ class ActiveBookingNotifier extends _$ActiveBookingNotifier {
     if (state != null && state!.status is BookingCleanerOnWay) {
       state = state!.copyWith(status: BookingCleanerOnWay(etaMinutes: etaMinutes));
     }
+  }
+
+  /// Memajukan status pesanan satu tahap:
+  /// confirmed -> cleanerOnWay -> inProgress -> completed.
+  ///
+  /// Status `completed` bersifat final: pemanggilan berikutnya tidak mengubah
+  /// apa pun, sehingga timer di layar track aman terus berjalan.
+  Booking? advanceStatus() {
+    final current = state;
+    if (current == null) return null;
+
+    final BookingStatus next = switch (current.status) {
+      BookingConfirmed() => const BookingStatus.cleanerOnWay(etaMinutes: 18),
+      BookingCleanerOnWay() =>
+        const BookingStatus.inProgress(estimatedDuration: '2 jam'),
+      BookingInProgress() => const BookingStatus.completed(),
+      BookingCompleted() => current.status,
+      _ => current.status,
+    };
+
+    final checklist = switch (next) {
+      BookingCompleted() => [
+          for (final item in current.checklist)
+            item.copyWith(isCompleted: true),
+        ],
+      BookingInProgress() => [
+          for (var i = 0; i < current.checklist.length; i++)
+            current.checklist[i].copyWith(isCompleted: i == 0),
+        ],
+      _ => current.checklist,
+    };
+
+    state = current.copyWith(status: next, checklist: checklist);
+    return state;
   }
 
   void clear() {

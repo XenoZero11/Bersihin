@@ -89,6 +89,81 @@ void main() {
     });
   });
 
+  group('Booking aktif', () {
+    Booking bookingFromFlow() => Booking(
+          id: 'BR-TEST',
+          serviceName: 'Deep Cleaning',
+          placeType: 'Kos',
+          placeSize: '1 room',
+          scheduledAt: DateTime(2026, 12, 20, 9),
+          totalPrice: 180000,
+          status: const BookingStatus.cleanerOnWay(etaMinutes: 18),
+          cleaner: const Cleaner(
+            id: 'cleaner_1',
+            name: 'Nadia A.',
+            rating: 4.9,
+            jobsCompleted: 428,
+            avatarUrl: '',
+            isOnline: true,
+          ),
+          checklist: const [
+            ChecklistItem(id: 'c1', name: 'Bedroom', isCompleted: false),
+          ],
+          addons: const [],
+        );
+
+    test('confirmBooking() membuat booking dari state alur', () {
+      fillStepsBeforeCheckout();
+      final total = notifier().totalPrice;
+
+      notifier().confirmBooking();
+
+      final booking = container.read(activeBookingProvider);
+      expect(booking, isNotNull);
+      expect(booking!.serviceName, kServices.first.name);
+      expect(booking.placeType, kPlaceTypes.first.displayName);
+      expect(booking.totalPrice, total);
+      expect(booking.status, isA<BookingCleanerOnWay>());
+      expect(booking.id, startsWith('BR-'));
+    });
+
+    test('confirmBooking() idempoten saat dipanggil dua kali', () {
+      fillStepsBeforeCheckout();
+
+      notifier().confirmBooking();
+      final first = container.read(activeBookingProvider);
+      notifier().confirmBooking();
+
+      expect(container.read(activeBookingProvider)!.id, first!.id);
+    });
+
+    test('advanceStatus() berjalan dari menuju ke selesai', () {
+      container.read(activeBookingProvider.notifier).setBooking(bookingFromFlow());
+
+      final notif = container.read(activeBookingProvider.notifier);
+
+      notif.advanceStatus();
+      expect(container.read(activeBookingProvider)!.status, isA<BookingInProgress>());
+
+      notif.advanceStatus();
+      expect(container.read(activeBookingProvider)!.status, isA<BookingCompleted>());
+
+      // Status selesai tidak boleh berubah lagi.
+      notif.advanceStatus();
+      expect(container.read(activeBookingProvider)!.status, isA<BookingCompleted>());
+    });
+
+    test('booking aktif bertahan setelah tidak ada layar yang mendengarkannya', () async {
+      container.read(activeBookingProvider.notifier).setBooking(bookingFromFlow());
+
+      // Biarkan event loop berjalan agar auto-dispose (bila ada) sempat jalan.
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(activeBookingProvider), isNotNull,
+          reason: 'booking aktif harus bertahan lintas navigasi');
+    });
+  });
+
   group('CheckoutScreen', () {
     Future<void> pumpCheckout(WidgetTester tester) async {
       // Viewport lebar: font bawaan flutter_test (Ahem) jauh lebih lebar dari
@@ -233,6 +308,64 @@ void main() {
       expect(find.text('Payment method'), findsOneWidget);
       expect(container.read(bookingFlowProvider).selectedService,
           isNotNull);
+    });
+
+    /// Regression test: pilihan di langkah awal alur harus bertahan sampai
+    /// langkah berikutnya.
+    ///
+    /// Renderer Riverpod 4 membuat provider `@riverpod` **auto-dispose**
+    /// secara default. `/choose-place` adalah satu-satunya layar yang
+    /// mendengarkan `bookingFlowProvider`; begitu pindah ke
+    /// `/address-picker` (layar yang tidak mendengarkan provider alur),
+    /// provider dibuang dan
+    /// state alur (tipe tempat, ukuran, layanan) ikut hilang. Akibatnya
+    /// `/customize` menampilkan pesan "Please select place and service
+    /// first" padahal pengguna sudah memilih tempat dan layanan.
+    testWidgets('pilihan tempat & layanan bertahan dari /choose-place ke /customize',
+        (tester) async {
+      tester.view.physicalSize = const Size(1600, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final router = container.read(appRouterProvider);
+      router.go('/choose-place');
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.lightTheme,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Pilih tipe tempat (ukuran otomatis terisi).
+      await tester.tap(find.text(kPlaceTypes.first.displayName).first);
+      await tester.pumpAndSettle();
+      expect(container.read(bookingFlowProvider).selectedPlaceType, isNotNull);
+
+      // 2. Langkah "/address-picker" tidak mendengarkan provider alur.
+      router.go('/address-picker?pick=1');
+      await tester.pumpAndSettle();
+
+      // 3. Lanjut ke daftar layanan.
+      router.go('/services');
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(bookingFlowProvider).selectedPlaceType,
+        isNotNull,
+        reason: 'pilihan tempat harus tetap ada setelah pindah layar',
+      );
+
+      // 4. Pilih layanan -> /customize harus bisa dirender normal.
+      await tester.tap(find.text(kServices.first.name).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please select place and service first'), findsNothing);
+      expect(find.text(kServices.first.name), findsWidgets);
     });
 
     testWidgets('tombol lanjut di choose-place menunggu tipe & ukuran tempat',
