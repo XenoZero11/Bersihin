@@ -31,10 +31,10 @@ const List<_FaqItem> _kFaqItems = [
         'waktu pengerjaan.',
   ),
   _FaqItem(
-    question: 'Bagaimana cara menggunakan voucher?',
-    answer: 'Masukkan kode voucher pada halaman Checkout, lalu tekan Terapkan. '
-        'Potongan harga otomatis dihitung dari subtotal pesananmu. Voucher yang '
-        'tersedia juga bisa dilihat di menu Voucher.',
+    question: 'Bagaimana cara menggunakan promo?',
+    answer: 'Buka menu Promo dari Home untuk melihat promo yang sedang aktif, '
+        'atau masukkan kode promo pada halaman Checkout lalu tekan Terapkan. '
+        'Potongan harga dihitung otomatis dari subtotal pesananmu.',
   ),
   _FaqItem(
     question: 'Metode pembayaran apa saja yang diterima?',

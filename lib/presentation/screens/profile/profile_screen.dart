@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
+import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/user_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -140,9 +141,10 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _StatCard(
-                  icon: Icons.card_giftcard_outlined,
-                  value: user.vouchersCount.toString(),
-                  label: 'Voucher',
+                  icon: Icons.local_offer_outlined,
+                  value: kPromos.where((promo) => promo.isActive).length
+                      .toString(),
+                  label: 'Promo',
                 ),
               ),
             ],

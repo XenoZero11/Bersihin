@@ -24,7 +24,7 @@ class ServicesScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Popular services', style: theme.textTheme.titleLarge),
+        title: Text('Pilih Layanan', style: theme.textTheme.titleLarge),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
