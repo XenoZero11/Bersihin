@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../data/repositories/voucher_repository.dart';
+import '../../core/utils/currency.dart';
 import '../models/index.dart';
 
 part 'booking_provider.freezed.dart';
@@ -49,14 +49,10 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
   }
 
   void selectService(Service service) {
-    // Voucher bisa dibatasi untuk layanan tertentu — buang promo saat ganti
-    // layanan agar diskon yang tampil tidak pernah salah hitung.
-    state = state.copyWith(
-      selectedService: service,
-      promoCode: null,
-      promoMessage: null,
-      pendingDiscount: 0,
-    );
+    // Promo tetap dipakai; diskonnya dihitung ulang untuk layanan baru agar
+    // nominal yang tampil selalu sesuai.
+    state = state.copyWith(selectedService: service);
+    _refreshPromoDiscount();
   }
 
   /// Menyimpan alamat yang dipilih pada langkah pemilihan lokasi.
@@ -71,6 +67,8 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
     } else {
       state = state.copyWith(selectedAddons: [...current, addon]);
     }
+    // Add-on mengubah subtotal, jadi diskon promo ikut dihitung ulang.
+    _refreshPromoDiscount();
   }
 
   void selectDate(DateTime date) {
@@ -89,38 +87,124 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
     state = state.copyWith(selectedPaymentMethod: method);
   }
 
-  /// Kode promo yang sedang dipakai. Memvalidasi lewat [VoucherRepository]
-  /// lalu menyimpan nominal diskonnya di state.
+  /// Kode promo yang sedang dipakai.
+  ///
+  /// Validasi memakai daftar promo lokal ([kPromos]) sehingga bisa berjalan
+  /// sinkron tanpa menunggu jaringan. Setiap kegagalan tetap menyimpan pesan
+  /// berbahasa Indonesia di [BookingFlowState.promoMessage].
   void setPromoCode(String code) {
-    final trimmed = code.trim().toUpperCase();
-    if (trimmed.isEmpty) {
+    final normalized = code.trim().toUpperCase();
+    if (normalized.isEmpty) {
       clearPromo();
       return;
     }
 
-    final result = ref
-        .read(voucherRepositoryProvider)
-        .checkCode(
-          trimmed,
-          subtotal: basePrice + addonsPrice,
-          serviceId: state.selectedService?.id,
-        );
+    final promo = _findPromo(normalized);
+    if (promo == null) {
+      state = state.copyWith(
+        promoCode: normalized,
+        promoMessage: 'Kode promo "$normalized" tidak ditemukan.',
+        pendingDiscount: 0,
+      );
+      return;
+    }
+
+    void reject(String message) {
+      state = state.copyWith(
+        promoCode: normalized,
+        promoMessage: message,
+        pendingDiscount: 0,
+      );
+    }
+
+    if (!promo.isActive) {
+      reject('Promo "${promo.title}" sudah tidak aktif.');
+      return;
+    }
+    if (promo.expiryDate != null && DateTime.now().isAfter(promo.expiryDate!)) {
+      reject('Promo "${promo.title}" sudah kedaluwarsa.');
+      return;
+    }
+    if (promo.applicableServiceId != null &&
+        promo.applicableServiceId != state.selectedService?.id) {
+      reject('Promo "${promo.title}" tidak berlaku untuk layanan ini.');
+      return;
+    }
+
+    final subtotal = basePrice + addonsPrice;
+    if (subtotal <= 0) {
+      reject('Pilih layanan terlebih dahulu sebelum memakai promo.');
+      return;
+    }
+    if (subtotal < promo.minOrder) {
+      final gap = promo.minOrder - subtotal;
+      reject('Minimal transaksi ${formatCurrency(promo.minOrder)}. '
+          'Tambah ${formatCurrency(gap)} lagi untuk memakai promo ini.');
+      return;
+    }
+
+    final discount = calculatePromoDiscount(
+      promo,
+      subtotal,
+      serviceId: state.selectedService?.id,
+    );
+    if (discount <= 0) {
+      reject('Promo "${promo.title}" tidak dapat dipakai untuk pesanan ini.');
+      return;
+    }
 
     state = state.copyWith(
-      promoCode: trimmed,
-      promoMessage: result.message,
-      pendingDiscount: result.isValid ? result.discount : 0,
+      promoCode: promo.id,
+      promoMessage: 'Promo "${promo.title}" berhasil dipakai. '
+          'Kamu hemat ${formatCurrency(discount)}.',
+      pendingDiscount: discount,
     );
   }
 
+  /// Promo berdasarkan id (kode), tanpa memedulikan huruf besar/kecil.
+  Promo? _findPromo(String code) {
+    final normalized = code.trim().toUpperCase();
+    for (final promo in kPromos) {
+      if (promo.id.toUpperCase() == normalized) return promo;
+    }
+    return null;
+  }
+
   /// Menerapkan nominal diskon yang sudah dihitung di luar notifier
-  /// (dipakai halaman voucher agar tidak perlu memvalidasi dua kali).
+  /// (dipakai layar promo agar tidak perlu memvalidasi dua kali).
   void applyPromoDiscount(int discount, {String? code, String? message}) {
     state = state.copyWith(
       promoCode: code ?? state.promoCode,
       promoMessage: message,
       pendingDiscount: discount < 0 ? 0 : discount,
     );
+  }
+
+  /// Hitung ulang diskon promo yang sedang dipakai setelah subtotal atau
+  /// layanan berubah. Promo yang jadi tidak memenuhi syarat otomatis dilepas
+  /// agar nominal diskon tidak pernah salah hitung.
+  void _refreshPromoDiscount() {
+    final code = state.promoCode;
+    if (code == null) return;
+
+    final promo = _findPromo(code);
+    if (promo == null) {
+      clearPromo();
+      return;
+    }
+
+    final discount = calculatePromoDiscount(
+      promo,
+      basePrice + addonsPrice,
+      serviceId: state.selectedService?.id,
+    );
+
+    if (discount <= 0) {
+      clearPromo();
+      return;
+    }
+
+    state = state.copyWith(pendingDiscount: discount);
   }
 
   void clearPromo() {

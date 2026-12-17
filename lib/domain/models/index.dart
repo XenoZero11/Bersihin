@@ -5,4 +5,4 @@ export 'addon.dart';
 export 'booking.dart';
 export 'payment.dart';
 export 'rating.dart';
-export 'voucher.dart';
+export 'promo.dart';

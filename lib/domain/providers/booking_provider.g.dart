@@ -60,7 +60,7 @@ final class BookingFlowNotifierProvider
 }
 
 String _$bookingFlowNotifierHash() =>
-    r'27730886d0adbf763098529cccda62220100fa00';
+    r'a4cf871ce338b26ecda1265fcd77ab4bbe41f2f1';
 
 /// Provider alur pemesanan.
 ///
@@ -130,7 +130,7 @@ final class ActiveBookingNotifierProvider
 }
 
 String _$activeBookingNotifierHash() =>
-    r'e2083764712c75b68f22f1cd5a35b61c6e5fed7b';
+    r'f3c6782ebe723c6e2e50a55a96f5a543946dd02e';
 
 /// Booking yang sedang berjalan.
 ///

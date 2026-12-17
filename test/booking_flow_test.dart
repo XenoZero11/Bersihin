@@ -355,7 +355,7 @@ void main() {
       router.go('/address-picker?pick=1');
       await tester.pumpAndSettle();
 
-      // 3. Lanjut ke daftar layanan.
+      // 3. Lanjut ke daftar layanan (route /services tetap milik alur booking).
       router.go('/services');
       await tester.pumpAndSettle();
 
@@ -370,7 +370,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Please select place and service first'), findsNothing);
+      expect(container.read(bookingFlowProvider).selectedService, isNotNull);
       expect(find.text(kServices.first.name), findsWidgets);
+
+      // 5. /customize -> /addons tetap berjalan normal.
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add extra services'), findsOneWidget);
     });
 
     testWidgets('tombol lanjut di choose-place menunggu tipe & ukuran tempat',

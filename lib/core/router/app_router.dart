@@ -16,6 +16,7 @@ import '../../presentation/screens/payment/payment_result_screen.dart';
 import '../../presentation/screens/profile/profile_screen.dart';
 import '../../presentation/screens/ratings/rate_cleaner_screen.dart';
 import '../../presentation/screens/schedule/schedule_screen.dart';
+import '../../presentation/screens/services/promo_screen.dart';
 import '../../presentation/screens/services/services_screen.dart';
 import '../../presentation/screens/settings/help_support_screen.dart';
 import '../../presentation/screens/settings/legal_screen.dart';
@@ -24,7 +25,6 @@ import '../../presentation/screens/settings/personal_info_screen.dart';
 import '../../presentation/screens/settings/saved_addresses_screen.dart';
 import '../../presentation/screens/settings/theme_screen.dart';
 import '../../presentation/screens/track/track_screen.dart';
-import '../../presentation/screens/vouchers/voucher_screen.dart';
 import '../../domain/models/address.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -47,6 +47,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/services',
         name: 'services',
         builder: (context, state) => const ServicesScreen(),
+      ),
+      // Promo berdiri sendiri: bisa dibuka kapan saja dari Home tanpa
+      // mengganggu langkah "pilih layanan" pada alur pemesanan.
+      GoRoute(
+        path: '/promo',
+        name: 'promo',
+        builder: (context, state) => const PromoScreen(),
       ),
       GoRoute(
         path: '/customize',
@@ -83,8 +90,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/payment/result',
         name: 'payment-result',
-        builder: (context, state) =>
-            PaymentResultScreen.fromExtra(state.extra),
+        builder: (context, state) => PaymentResultScreen.fromExtra(state.extra),
       ),
       GoRoute(
         path: '/messages/:bookingId',
@@ -115,12 +121,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           existing: state.extra is Address ? state.extra as Address : null,
           pickOnly: state.uri.queryParameters['pick'] == '1',
         ),
-      ),
-      // --- Voucher & favorit ---
-      GoRoute(
-        path: '/vouchers',
-        name: 'vouchers',
-        builder: (context, state) => const VoucherScreen(),
       ),
       GoRoute(
         path: '/favorites',

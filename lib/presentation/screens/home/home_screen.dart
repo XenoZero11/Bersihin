@@ -15,6 +15,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
+    final promos = kPromos.where((p) => p.isActive).toList();
     final displayName = user.name.trim().isEmpty ? 'Tamu' : user.name.trim();
     final locationLabel = user.address.trim().isNotEmpty
         ? user.address.trim()
@@ -102,7 +103,8 @@ class HomeScreen extends ConsumerWidget {
                 child: GestureDetector(
                   onTap: () => context.push('/addresses'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       color: AppTheme.cardOf(context),
                       borderRadius: BorderRadius.circular(12),
@@ -110,7 +112,8 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.location_on_outlined, color: AppTheme.primaryGreen, size: 22),
+                        Icon(Icons.location_on_outlined,
+                            color: AppTheme.primaryGreen, size: 22),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -133,7 +136,8 @@ class HomeScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        Icon(Icons.keyboard_arrow_down, color: AppTheme.textSecondaryOf(context)),
+                        Icon(Icons.keyboard_arrow_down,
+                            color: AppTheme.textSecondaryOf(context)),
                       ],
                     ),
                   ),
@@ -164,7 +168,8 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(20),
@@ -199,8 +204,10 @@ class HomeScreen extends ConsumerWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppTheme.primaryGreen,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                         child: Text(
                           'Where should we clean?',
@@ -217,7 +224,7 @@ class HomeScreen extends ConsumerWidget {
 
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
 
-            // Popular Services Section
+            // Promo Tersedia Section
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -225,15 +232,15 @@ class HomeScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Popular services',
+                      'Promo Tersedia',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     TextButton(
-                      onPressed: () => context.push('/services'),
+                      onPressed: () => context.push('/promo'),
                       child: Text(
-                        'See all',
+                        'Lihat Semua',
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: AppTheme.primaryGreen,
                         ),
@@ -246,7 +253,7 @@ class HomeScreen extends ConsumerWidget {
 
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-            // Services Grid
+            // Promo Grid
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverGrid(
@@ -258,18 +265,47 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
-                    final service = kServices[index];
-                    return _ServiceCard(
-                      service: service,
+                    final promo = promos[index];
+                    return _PromoCard(
+                      promo: promo,
                       onTap: () {
-                        ref
-                            .read(bookingFlowProvider.notifier)
-                            .selectService(service);
-                        context.push('/customize');
+                        final flow = ref.read(bookingFlowProvider);
+                        final bookingNotifier =
+                            ref.read(bookingFlowProvider.notifier);
+                        final subtotal = bookingNotifier.basePrice +
+                            bookingNotifier.addonsPrice;
+                        final discount = calculatePromoDiscount(
+                          promo,
+                          subtotal,
+                          serviceId: flow.selectedService?.id,
+                        );
+
+                        bookingNotifier.applyPromoDiscount(
+                          discount,
+                          code: promo.id,
+                          message: discount > 0
+                              ? null
+                              : 'Diskon dihitung setelah layanan dipilih.',
+                        );
+
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                discount > 0
+                                    ? 'Promo "${promo.title}" dipakai. Hemat ${formatCurrency(discount)}.'
+                                    : 'Promo "${promo.title}" dipilih. Diskon dihitung setelah layanan dipilih.',
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+
+                        context.push('/choose-place');
                       },
                     );
                   },
-                  childCount: kServices.length,
+                  childCount: promos.length,
                 ),
               ),
             ),
@@ -294,10 +330,10 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _QuickActionCard(
-                          icon: Icons.card_giftcard_outlined,
-                          label: 'Vouchers',
-                          onTap: () => context.push('/vouchers'),
-                          badge: '3',
+                          icon: Icons.local_offer_outlined,
+                          label: 'Promo',
+                          onTap: () => context.push('/promo'),
+                          badge: '${promos.length}',
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -333,15 +369,22 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _ServiceCard extends StatelessWidget {
-  final Service service;
+class _PromoCard extends StatelessWidget {
+  final Promo promo;
   final VoidCallback onTap;
 
-  const _ServiceCard({required this.service, required this.onTap});
+  const _PromoCard({
+    required this.promo,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final badgeLabel = promo.discountPercent > 0
+        ? '${promo.discountPercent}% OFF'
+        : '${formatCurrencyWithK(promo.flatDiscount)} OFF';
 
     return InkWell(
       onTap: onTap,
@@ -364,14 +407,14 @@ class _ServiceCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
-                _getServiceIcon(service.id),
+                Icons.local_offer_outlined,
                 color: AppTheme.primaryGreen,
                 size: 28,
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              service.name,
+              promo.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium?.copyWith(
@@ -380,42 +423,34 @@ class _ServiceCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryGreen.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                badgeLabel,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.primaryGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
             Text(
-              service.description,
-              maxLines: 2,
+              'Min. ${formatCurrency(promo.minOrder)}',
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.textSecondaryOf(context),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'from ${formatCurrencyWithK(service.basePrice)}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryGreen,
-              ),
-            ),
           ],
         ),
       ),
     );
-  }
-
-  IconData _getServiceIcon(String id) {
-    switch (id) {
-      case 'general_cleaning':
-        return Icons.cleaning_services_outlined;
-      case 'deep_cleaning':
-        return Icons.cleaning_services;
-      case 'bathroom_kitchen':
-        return Icons.bathtub_outlined;
-      case 'ac_cleaning':
-        return Icons.ac_unit_outlined;
-      default:
-        return Icons.cleaning_services_outlined;
-    }
   }
 }
 
@@ -472,7 +507,8 @@ class _QuickActionCard extends StatelessWidget {
                 top: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                   decoration: BoxDecoration(
                     color: AppTheme.errorRed,
                     borderRadius: BorderRadius.circular(10),
