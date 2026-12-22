@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/haptics.dart';
 import '../../../core/utils/currency.dart';
 import '../../../data/repositories/payment_repository.dart';
 import '../../../data/services/midtrans_service.dart';
@@ -38,6 +39,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   bool _isCreating = false;
   bool _isWaiting = false;
   bool _openingRedirect = false;
+  bool _isFinishing = false; // guard against double navigation
 
   @override
   void dispose() {
@@ -114,7 +116,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   void _finish(String orderId, TransactionStatus status) {
-    if (!mounted) return;
+    if (!mounted || _isFinishing) return;
+    _isFinishing = true;
     setState(() => _isWaiting = false);
     final outcome = PaymentRepository.outcomeOf(status);
     if (outcome == PaymentOutcome.success) {
@@ -361,7 +364,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           padding: const EdgeInsets.all(16),
           child: ElevatedButton(
             onPressed: _selected != null && !_isCreating && !_isWaiting
-                ? () => _createTransaction(_selected!)
+                ? () {
+                    Haptics.medium();
+                    _createTransaction(_selected!);
+                  }
                 : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryGreen,
@@ -540,7 +546,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       ),
       child: Column(
         children: [
-          Text('Scan QRIS untuk membayar', style: theme.textTheme.titleSmall),
+          Text('Pindai QRIS untuk membayar', style: theme.textTheme.titleSmall),
           const SizedBox(height: 12),
           QrImageView(
             data: qr!.qrString!,

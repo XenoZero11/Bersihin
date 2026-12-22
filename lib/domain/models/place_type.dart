@@ -55,20 +55,20 @@ extension PlaceTypeX on PlaceType {
 const List<PlaceType> kPlaceTypes = [
   PlaceType.kosRoom(
     id: 'kos_room',
-    name: 'Kos / Room',
-    subtitle: '1 room',
-    options: ['1 room'],
+    name: 'Kos / Kamar',
+    subtitle: '1 kamar',
+    options: ['1 kamar'],
   ),
   PlaceType.apartment(
     id: 'apartment',
-    name: 'Apartment',
-    subtitle: 'Studio & units',
-    options: ['Studio', '1 room', '2 rooms', '3+ rooms'],
+    name: 'Apartemen',
+    subtitle: 'Studio & unit',
+    options: ['Studio', '1 kamar', '2 kamar', '3+ kamar'],
   ),
   PlaceType.house(
     id: 'house',
-    name: 'House',
-    subtitle: 'All sizes',
-    options: ['Small', 'Medium', 'Large'],
+    name: 'Rumah',
+    subtitle: 'Semua ukuran',
+    options: ['Kecil', 'Sedang', 'Besar'],
   ),
 ];

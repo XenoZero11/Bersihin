@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
@@ -31,11 +32,17 @@ class BookingsScreen extends ConsumerWidget {
       backgroundColor: AppTheme.backgroundOf(context),
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 1),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
+        child: RefreshIndicator(
+          onRefresh: () async {
+            Haptics.light();
+            await Future<void>.delayed(const Duration(milliseconds: 400));
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
             Text(
-              'Bookings',
+              'Pesanan',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -96,7 +103,7 @@ class BookingsScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Butuh bersih-bersih lagi? Tekan tombol booking di Home.',
+                      'Butuh bersih-bersih lagi? Tekan tombol pesan di Beranda.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppTheme.textSecondaryOf(context),
                       ),
@@ -105,7 +112,8 @@ class BookingsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -203,44 +211,57 @@ class _BookingCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  size: 15,
-                  color: AppTheme.textSecondaryOf(context),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  dateFormat.format(booking.scheduledAt),
-                  style: theme.textTheme.bodySmall,
-                ),
-                const SizedBox(width: 14),
-                CircleAvatar(
-                  radius: 11,
-                  backgroundColor: AppTheme.dividerOf(context),
-                  // Data mock/offline bisa tidak punya URL avatar:
-                  // `NetworkImage('')` akan melempar error 400.
-                  backgroundImage: booking.cleaner.avatarUrl.trim().isEmpty
-                      ? null
-                      : NetworkImage(booking.cleaner.avatarUrl.trim()),
-                  child: booking.cleaner.avatarUrl.trim().isEmpty
-                      ? Icon(
-                          Icons.person,
-                          size: 12,
-                          color: AppTheme.textSecondaryOf(context),
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    booking.cleaner.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 15,
+                        color: AppTheme.textSecondaryOf(context),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          dateFormat.format(booking.scheduledAt),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      CircleAvatar(
+                        radius: 11,
+                        backgroundColor: AppTheme.dividerOf(context),
+                        // Data mock/offline bisa tidak punya URL avatar:
+                        // `NetworkImage('')` akan melempar error 400.
+                        backgroundImage:
+                            booking.cleaner.avatarUrl.trim().isEmpty
+                                ? null
+                                : NetworkImage(booking.cleaner.avatarUrl.trim()),
+                        child: booking.cleaner.avatarUrl.trim().isEmpty
+                            ? Icon(
+                                Icons.person,
+                                size: 12,
+                                color: AppTheme.textSecondaryOf(context),
+                              )
+                            : null,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          booking.cleaner.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   formatCurrency(booking.totalPrice),
+                  maxLines: 1,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -253,7 +274,7 @@ class _BookingCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Lacak status kebersihan secara live',
+                      'Lacak status pesanan secara langsung',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppTheme.textSecondaryOf(context),
                       ),
@@ -283,10 +304,10 @@ class _BookingCard extends StatelessWidget {
 
   static String _statusLabel(BookingStatus status) {
     return status.when(
-      confirmed: () => 'CONFIRMED',
-      cleanerOnWay: (_) => 'ON THE WAY',
-      inProgress: (_) => 'IN PROGRESS',
-      completed: () => 'COMPLETED',
+      confirmed: () => 'DIKONFIRMASI',
+      cleanerOnWay: (_) => 'DALAM PERJALANAN',
+      inProgress: (_) => 'SEDANG DIKERJAKAN',
+      completed: () => 'SELESAI',
     );
   }
 }
@@ -295,8 +316,8 @@ final List<Booking> _historyBookings = [
   Booking(
     id: 'BR-240421',
     serviceName: 'Deep Cleaning',
-    placeType: 'Apartment',
-    placeSize: '3 rooms',
+    placeType: 'Apartemen',
+    placeSize: '3 kamar',
     scheduledAt: DateTime(2024, 4, 21, 13, 0),
     totalPrice: 185000,
     status: const BookingStatus.completed(),
@@ -309,10 +330,10 @@ final List<Booking> _historyBookings = [
       isOnline: false,
     ),
     checklist: const [
-      ChecklistItem(id: 'c1', name: 'Living room', isCompleted: true),
-      ChecklistItem(id: 'c2', name: 'Bedroom', isCompleted: true),
-      ChecklistItem(id: 'c3', name: 'Bathroom', isCompleted: true),
-      ChecklistItem(id: 'c4', name: 'Kitchen', isCompleted: true),
+      ChecklistItem(id: 'c1', name: 'Ruang tamu', isCompleted: true),
+      ChecklistItem(id: 'c2', name: 'Kamar tidur', isCompleted: true),
+      ChecklistItem(id: 'c3', name: 'Kamar mandi', isCompleted: true),
+      ChecklistItem(id: 'c4', name: 'Dapur', isCompleted: true),
     ],
     addons: const [],
   ),
@@ -320,7 +341,7 @@ final List<Booking> _historyBookings = [
     id: 'BR-240312',
     serviceName: 'General Cleaning',
     placeType: 'Kos',
-    placeSize: '1 room',
+    placeSize: '1 kamar',
     scheduledAt: DateTime(2024, 3, 12, 10, 0),
     totalPrice: 75000,
     status: const BookingStatus.completed(),
@@ -333,8 +354,8 @@ final List<Booking> _historyBookings = [
       isOnline: true,
     ),
     checklist: const [
-      ChecklistItem(id: 'c1', name: 'Bedroom', isCompleted: true),
-      ChecklistItem(id: 'c2', name: 'Bathroom', isCompleted: true),
+      ChecklistItem(id: 'c1', name: 'Kamar tidur', isCompleted: true),
+      ChecklistItem(id: 'c2', name: 'Kamar mandi', isCompleted: true),
     ],
     addons: const [],
   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
@@ -22,8 +23,10 @@ class CustomizeScreen extends ConsumerWidget {
 
     if (service == null || placeType == null || placeSize == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Customize')),
-        body: const Center(child: Text('Please select place and service first')),
+        appBar: AppBar(title: const Text('Sesuaikan')),
+        body: const Center(
+          child: Text('Pilih tempat dan layanan terlebih dahulu'),
+        ),
       );
     }
 
@@ -96,7 +99,7 @@ class CustomizeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Usually takes ${service.estimatedDuration}',
+                  'Biasanya memakan waktu ${service.estimatedDuration}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppTheme.textSecondaryOf(context),
                   ),
@@ -109,7 +112,7 @@ class CustomizeScreen extends ConsumerWidget {
 
           // Size selector
           Text(
-            'Select size',
+            'Pilih ukuran',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -137,7 +140,7 @@ class CustomizeScreen extends ConsumerWidget {
 
           // Details
           Text(
-            'Details',
+            'Detail layanan',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -164,8 +167,11 @@ class CustomizeScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => context.go('/addons'),
-              child: const Text('Continue'),
+              onPressed: () {
+                Haptics.medium();
+                context.go('/addons');
+              },
+              child: const Text('Lanjut'),
             ),
           ),
 

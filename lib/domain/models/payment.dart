@@ -66,9 +66,9 @@ enum PaymentChannel {
 
 /// UI grouping for the channel picker.
 enum PaymentChannelGroup {
-  ewallet('E-Wallet', 'GoPay, OVO, DANA, ShopeePay'),
+  ewallet('Dompet Digital', 'GoPay, OVO, DANA, ShopeePay'),
   virtualAccount('Virtual Account', 'BCA, Mandiri, BNI, Permata'),
-  qris('QRIS', 'Scan QR dengan aplikasi bank atau e-wallet apa pun'),
+  qris('QRIS', 'Pindai QR dengan aplikasi bank atau dompet digital apa pun'),
   card('Kartu Kredit / Debit', 'Visa, Mastercard, JCB');
 
   const PaymentChannelGroup(this.label, this.description);

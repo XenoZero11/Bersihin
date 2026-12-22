@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
 
@@ -21,18 +22,18 @@ class ChoosePlaceScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Choose your place', style: theme.textTheme.titleLarge),
+        title: Text('Pilih Tempat', style: theme.textTheme.titleLarge),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Where should we clean?',
+            'Di mana lokasi yang akan dibersihkan?',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
-            'Select your place type and size',
+            'Pilih jenis dan ukuran tempat',
             style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
           ),
           const SizedBox(height: 24),
@@ -41,7 +42,10 @@ class ChoosePlaceScreen extends ConsumerWidget {
           ...kPlaceTypes.map((placeType) => _PlaceTypeCard(
                 placeType: placeType,
                 isSelected: bookingFlow.selectedPlaceType?.id == placeType.id,
-                onTap: () => notifier.selectPlaceType(placeType),
+                onTap: () {
+                  Haptics.tap();
+                  notifier.selectPlaceType(placeType);
+                },
               )),
 
           const SizedBox(height: 24),
@@ -49,7 +53,7 @@ class ChoosePlaceScreen extends ConsumerWidget {
           // Size selector (only shown when place type selected)
           if (bookingFlow.selectedPlaceType != null) ...[
             Text(
-              'How big is your place?',
+              'Seberapa besar tempatmu?',
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
@@ -85,7 +89,10 @@ class ChoosePlaceScreen extends ConsumerWidget {
               // terpilih. Tombol tetap tampil agar alurnya jelas.
               onPressed: bookingFlow.selectedPlaceType != null &&
                       bookingFlow.selectedPlaceSize != null
-                  ? () => context.go('/address-picker?pick=1')
+                  ? () {
+                      Haptics.medium();
+                      context.go('/address-picker?pick=1');
+                    }
                   : null,
               child: const Text('Lanjut Pilih Alamat'),
             ),

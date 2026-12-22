@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
@@ -38,9 +39,15 @@ class PromoScreen extends ConsumerWidget {
         ),
         title: Text('Promo Tersedia', style: theme.textTheme.titleLarge),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: RefreshIndicator(
+        onRefresh: () async {
+          Haptics.light();
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
           Text(
             'Pilih Promo',
             style: theme.textTheme.headlineSmall?.copyWith(
@@ -115,7 +122,8 @@ class PromoScreen extends ConsumerWidget {
                 )),
           ],
           const SizedBox(height: 24),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: AppBottomNavBar(currentIndex: 0),
     );
@@ -201,8 +209,8 @@ class _PromoTile extends StatelessWidget {
         promo.applicableServiceId != serviceId;
 
     final badgeLabel = promo.discountPercent > 0
-        ? '${promo.discountPercent}% OFF'
-        : '${formatCurrencyWithK(promo.flatDiscount)} OFF';
+        ? 'Hemat ${promo.discountPercent}%'
+        : 'Hemat ${formatCurrencyWithK(promo.flatDiscount)}';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

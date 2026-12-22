@@ -55,8 +55,8 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
     final booking = activeBooking ?? Booking(
       id: bookingId,
       serviceName: 'General Cleaning',
-      placeType: 'Apartment',
-      placeSize: '2 rooms',
+      placeType: 'Apartemen',
+      placeSize: '2 kamar',
       scheduledAt: DateTime(2024, 5, 18, 10, 0),
       totalPrice: 125000,
       status: BookingStatus.cleanerOnWay(etaMinutes: 18),
@@ -69,11 +69,11 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
         isOnline: true,
       ),
       checklist: [
-        ChecklistItem(id: '1', name: 'Living room', isCompleted: false),
-        ChecklistItem(id: '2', name: 'Bedroom 1', isCompleted: false),
-        ChecklistItem(id: '3', name: 'Bedroom 2', isCompleted: false),
-        ChecklistItem(id: '4', name: 'Bathroom', isCompleted: false),
-        ChecklistItem(id: '5', name: 'Kitchen', isCompleted: false),
+        ChecklistItem(id: '1', name: 'Ruang tamu', isCompleted: false),
+        ChecklistItem(id: '2', name: 'Kamar tidur 1', isCompleted: false),
+        ChecklistItem(id: '3', name: 'Kamar tidur 2', isCompleted: false),
+        ChecklistItem(id: '4', name: 'Kamar mandi', isCompleted: false),
+        ChecklistItem(id: '5', name: 'Dapur', isCompleted: false),
       ],
       addons: [],
     );
@@ -88,12 +88,12 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Track booking', style: theme.textTheme.titleLarge),
+        title: Text('Lacak Pesanan', style: theme.textTheme.titleLarge),
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline, size: 24),
             onPressed: () => context.push('/settings/help-support'),
-            tooltip: 'Help',
+            tooltip: 'Bantuan',
           ),
         ],
       ),
@@ -242,7 +242,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Your assigned cleaner',
+                        'Petugas yang ditugaskan',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppTheme.textSecondaryOf(context),
                         ),
@@ -253,7 +253,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                 IconButton(
                   icon: const Icon(Icons.chat_bubble_outline),
                   onPressed: () => context.push('/messages/$bookingId'),
-                  tooltip: 'Message cleaner',
+                  tooltip: 'Kirim pesan ke petugas',
                 ),
               ],
             ),
@@ -263,7 +263,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
 
           // Progress steps
           Text(
-            'Progress',
+            'Progres pesanan',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 16),
@@ -273,7 +273,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
 
           // Service checklist
           Text(
-            'Service checklist',
+            'Daftar pekerjaan',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -355,7 +355,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Beri penilaian untuk ${booking.cleaner.name} agar cleaner '
+                    'Beri penilaian untuk ${booking.cleaner.name} agar petugas '
                     'lainnya bisa memilih pekerjaan terbaik.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppTheme.textSecondaryOf(context),
@@ -367,7 +367,7 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                     child: FilledButton.icon(
                       onPressed: () => context.push('/rate/$bookingId'),
                       icon: const Icon(Icons.rate_review_outlined, size: 18),
-                      label: const Text('Beri rating cleaner'),
+                      label: const Text('Beri penilaian petugas'),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppTheme.primaryGreen,
                         foregroundColor: Colors.white,
@@ -388,37 +388,41 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
 
   String _headlineFor(BookingStatus status) {
     return status.when(
-      confirmed: () => 'Booking confirmed',
-      cleanerOnWay: (_) => 'Your cleaner is coming!',
-      inProgress: (_) => 'Cleaning in progress',
-      completed: () => 'Cleaning completed',
+      confirmed: () => 'Pesanan dikonfirmasi',
+      cleanerOnWay: (_) => 'Petugas segera datang!',
+      inProgress: (_) => 'Pembersihan sedang berjalan',
+      completed: () => 'Pembersihan selesai',
     );
   }
 
   String _getStatusLabel(BookingStatus status) {
     return status.when(
-      confirmed: () => 'CONFIRMED',
-      cleanerOnWay: (_) => 'ON THE WAY',
-      inProgress: (_) => 'IN PROGRESS',
-      completed: () => 'COMPLETED',
+      confirmed: () => 'DIKONFIRMASI',
+      cleanerOnWay: (_) => 'DALAM PERJALANAN',
+      inProgress: (_) => 'SEDANG DIKERJAKAN',
+      completed: () => 'SELESAI',
     );
   }
 
   String _getEtaText(BookingStatus status) {
     return status.when(
-      confirmed: () => 'Cleaner assigned',
-      cleanerOnWay: (etaMinutes) => 'ETA ${DateTime.now().add(Duration(minutes: etaMinutes)).hour}:${DateTime.now().add(Duration(minutes: etaMinutes)).minute.toString().padLeft(2, '0')} · $etaMinutes min',
-      inProgress: (duration) => 'Estimated $duration remaining',
-      completed: () => 'Service completed',
+      confirmed: () => 'Petugas sudah ditugaskan',
+      cleanerOnWay: (etaMinutes) {
+        final eta = DateTime.now().add(Duration(minutes: etaMinutes));
+        final minute = eta.minute.toString().padLeft(2, '0');
+        return 'Perkiraan tiba ${eta.hour}:$minute · $etaMinutes menit';
+      },
+      inProgress: (duration) => 'Perkiraan sisa $duration',
+      completed: () => 'Pekerjaan selesai',
     );
   }
 
   Widget _buildProgressSteps(BuildContext context, ThemeData theme, BookingStatus status) {
     final steps = [
-      {'label': 'Booking confirmed', 'icon': Icons.check_circle},
-      {'label': 'Cleaner on the way', 'icon': Icons.directions_car},
-      {'label': 'Cleaning in progress', 'icon': Icons.cleaning_services},
-      {'label': 'Completed', 'icon': Icons.task_alt},
+      {'label': 'Pesanan dikonfirmasi', 'icon': Icons.check_circle},
+      {'label': 'Petugas dalam perjalanan', 'icon': Icons.directions_car},
+      {'label': 'Pembersihan berlangsung', 'icon': Icons.cleaning_services},
+      {'label': 'Selesai', 'icon': Icons.task_alt},
     ];
 
     int currentStep = status.when(

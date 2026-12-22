@@ -27,7 +27,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
       id: 'msg_1',
       senderId: 'cleaner_1',
       senderName: 'Nadia A.',
-      text: 'Hi! I\'m on my way to your place. ETA 18 minutes.',
+      text: 'Hai! Aku sedang menuju lokasimu. Perkiraan tiba 18 menit.',
       timestamp: DateTime(2024, 5, 18, 9, 42),
       isFromMe: false,
     ),
@@ -35,7 +35,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
       id: 'msg_2',
       senderId: 'user_1',
       senderName: 'Ilham',
-      text: 'Great, see you soon! The gate code is 1234.',
+      text: 'Siap, sampai jumpa! Kode pagarnya 1234.',
       timestamp: DateTime(2024, 5, 18, 9, 43),
       isFromMe: true,
     ),
@@ -43,7 +43,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
       id: 'msg_3',
       senderId: 'cleaner_1',
       senderName: 'Nadia A.',
-      text: 'Got it, thanks! I\'ll be there shortly.',
+      text: 'Baik, terima kasih! Aku segera sampai.',
       timestamp: DateTime(2024, 5, 18, 9, 44),
       isFromMe: false,
     ),
@@ -115,7 +115,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  'Your cleaner',
+                  'Petugas kamu',
                   style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.textSecondaryOf(context)),
                 ),
               ],
@@ -129,11 +129,11 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 const SnackBar(
-                  content: Text('Panggilan cleaner belum tersedia.'),
+                  content: Text('Panggilan petugas belum tersedia.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               ),
-            tooltip: 'Call',
+            tooltip: 'Telepon',
           ),
           IconButton(
             icon: const Icon(Icons.more_vert, size: 24),
@@ -145,7 +145,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                   behavior: SnackBarBehavior.floating,
                 ),
               ),
-            tooltip: 'More',
+            tooltip: 'Lainnya',
           ),
         ],
       ),
@@ -158,7 +158,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                     icon: Icons.forum_outlined,
                     title: 'Belum ada percakapan',
                     message:
-                        'Chat dengan cleaner akan muncul di sini saat pesananmu berjalan.',
+                        'Chat dengan petugas akan muncul di sini saat pesananmu berjalan.',
                   )
                 : ListView.builder(
                     controller: _scrollController,
@@ -192,7 +192,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                     child: TextField(
                       controller: _messageController,
                       decoration: InputDecoration(
-                        hintText: 'Type a message...',
+                        hintText: 'Tulis pesan...',
                         hintStyle: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),

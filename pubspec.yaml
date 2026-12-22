@@ -2,7 +2,7 @@ name: bersihin
 description: "Aplikasi Bersihin - On-demand cleaning service"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.4+3
 
 environment:
   sdk: ^3.5.0
@@ -56,10 +56,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/icons/app_logo.png"
+  image_path: "assets/icons/app_logo_mark.png"
   min_sdk_android: 21
-  adaptive_icon_background: "#2E7D32"
-  adaptive_icon_foreground: "assets/icons/app_logo.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/app_logo_mark.png"
   remove_alpha_android: true
   flutter_launcher_icons: ^0.14.4
 

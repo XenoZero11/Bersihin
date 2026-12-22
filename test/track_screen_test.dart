@@ -68,16 +68,16 @@ void main() {
         .setBooking(bookingWith(const BookingStatus.cleanerOnWay(etaMinutes: 18)));
 
     await pumpTrack(tester);
-    expect(find.text('ON THE WAY'), findsOneWidget);
+    expect(find.text('DALAM PERJALANAN'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
-    expect(find.text('IN PROGRESS'), findsOneWidget);
+    expect(find.text('SEDANG DIKERJAKAN'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
-    expect(find.text('COMPLETED'), findsOneWidget);
-    expect(find.text('Beri rating cleaner'), findsOneWidget);
+    expect(find.text('SELESAI'), findsOneWidget);
+    expect(find.text('Beri penilaian petugas'), findsOneWidget);
   });
 
   testWidgets('timer berhenti dengan aman saat status sudah selesai',
@@ -87,12 +87,12 @@ void main() {
         .setBooking(bookingWith(const BookingStatus.completed()));
 
     await pumpTrack(tester);
-    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text('SELESAI'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 16));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('COMPLETED'), findsOneWidget);
+    expect(find.text('SELESAI'), findsOneWidget);
   });
 }

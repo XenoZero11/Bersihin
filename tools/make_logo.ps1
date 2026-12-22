@@ -1,121 +1,47 @@
+# Membangun ulang ikon launcher Android & ikon web dari aset logo baru.
+# Logo sumber: assets/icons/app_logo.png (lengkap) dan
+# assets/icons/app_logo_mark.png (simbol rumah + sapu, latar putih).
+# Jalankan dari folder root project: powershell -File tools\make_logo.ps1
 Add-Type -AssemblyName System.Drawing
 
-$size = 1024
-$bmp = New-Object System.Drawing.Bitmap $size, $size
-$gfx = [System.Drawing.Graphics]::FromImage($bmp)
-$gfx.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-$gfx.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$gfx.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAlias
+$root = Split-Path -Parent $PSScriptRoot
+$markPath = Join-Path $root "assets\icons\app_logo_mark.png"
+$fullPath = Join-Path $root "assets\icons\app_logo.png"
 
-# --- Background: vertical green gradient circle ---
-$bgBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (
-    (New-Object System.Drawing.Point 0, 0),
-    (New-Object System.Drawing.Point $size, $size),
-    [System.Drawing.Color]::FromArgb(255, 56, 142, 60),
-    [System.Drawing.Color]::FromArgb(255, 13, 76, 26)
-)
-$gfx.FillEllipse($bgBrush, 16, 16, 992, 992)
-
-# soft top-left highlight (radial, no hard diagonal seam)
-$hlPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-$hlPath.AddEllipse((New-Object System.Drawing.Rectangle 16, 16, 992, 992))
-$hlBrush = New-Object System.Drawing.Drawing2D.PathGradientBrush @($hlPath)
-$hlBrush.CenterPoint = New-Object System.Drawing.PointF 330, 300
-$hlBrush.CenterColor = [System.Drawing.Color]::FromArgb(85, 255, 255, 255)
-$hlBrush.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 255, 255, 255))
-$gfx.FillEllipse($hlBrush, 16, 16, 992, 992)
-
-# inner ring
-$ringPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(48, 255, 255, 255)), 5
-$gfx.DrawEllipse($ringPen, 88, 88, 848, 848)
-
-function New-SparklePath {
-    param([float]$cx, [float]$cy, [float]$r)
-    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $path.StartFigure()
-    $path.AddBezier((New-Object System.Drawing.PointF $cx, ($cy - $r)),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF ($cx + $r), $cy))
-    $path.AddBezier((New-Object System.Drawing.PointF ($cx + $r), $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, ($cy + $r)))
-    $path.AddBezier((New-Object System.Drawing.PointF $cx, ($cy + $r)),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF ($cx - $r), $cy))
-    $path.AddBezier((New-Object System.Drawing.PointF ($cx - $r), $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, $cy),
-                    (New-Object System.Drawing.PointF $cx, ($cy - $r)))
-    $path.CloseFigure()
-    return $path
+function Resize-Png {
+    param([string]$source, [string]$target, [int]$size, [double]$scale = 1.0)
+    $img = [System.Drawing.Image]::FromFile($source)
+    $bmp = New-Object System.Drawing.Bitmap $size, $size
+    $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+    $gfx.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $gfx.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+    $gfx.Clear([System.Drawing.Color]::White)
+    $inner = [int]($size * $scale)
+    $off = [int](($size - $inner) / 2)
+    $gfx.DrawImage($img, $off, $off, $inner, $inner)
+    $gfx.Dispose()
+    $dir = Split-Path -Parent $target
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+    $bmp.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    $img.Dispose()
 }
 
-$white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 255, 255, 255))
-$whiteSoft = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(210, 255, 255, 255))
-$mint = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 200, 240, 199))
+$res = Join-Path $root "android\app\src\main\res"
+$legacy = @{ "mdpi" = 48; "hdpi" = 72; "xhdpi" = 96; "xxhdpi" = 144; "xxxhdpi" = 192 }
+foreach ($k in $legacy.Keys) {
+    Resize-Png $markPath (Join-Path $res "mipmap-$k\ic_launcher.png") $legacy[$k]
+}
+$foreground = @{ "mdpi" = 108; "hdpi" = 162; "xhdpi" = 216; "xxhdpi" = 324; "xxxhdpi" = 432 }
+foreach ($k in $foreground.Keys) {
+    Resize-Png $markPath (Join-Path $res "drawable-$k\ic_launcher_foreground.png") $foreground[$k]
+}
 
-# Big central sparkle
-$gfx.FillPath($white, (New-SparklePath 500 470 250))
+$web = Join-Path $root "web"
+Resize-Png $fullPath (Join-Path $web "favicon.png") 64
+Resize-Png $markPath (Join-Path $web "icons\Icon-192.png") 192
+Resize-Png $markPath (Join-Path $web "icons\Icon-512.png") 512
+Resize-Png $markPath (Join-Path $web "icons\Icon-maskable-192.png") 192 0.74
+Resize-Png $markPath (Join-Path $web "icons\Icon-maskable-512.png") 512 0.74
 
-# Small sparkles
-$gfx.FillPath($whiteSoft, (New-SparklePath 760 265 120))
-$gfx.FillPath($whiteSoft, (New-SparklePath 275 300 88))
-
-# Water drop — bottom-right, clean teardrop, clearly separated from the big sparkle
-$drop = New-Object System.Drawing.Drawing2D.GraphicsPath
-$drop.StartFigure()
-# Top center
-$drop.AddLine((New-Object System.Drawing.PointF 680, 620), (New-Object System.Drawing.PointF 680, 620))
-# Right curve down
-$drop.AddBezier((New-Object System.Drawing.PointF 680, 620),
-                (New-Object System.Drawing.PointF 730, 620),
-                (New-Object System.Drawing.PointF 770, 660),
-                (New-Object System.Drawing.PointF 770, 710))
-# Bottom point
-$drop.AddBezier((New-Object System.Drawing.PointF 770, 710),
-                (New-Object System.Drawing.PointF 770, 780),
-                (New-Object System.Drawing.PointF 680, 860),
-                (New-Object System.Drawing.PointF 680, 860))
-# Left curve up
-$drop.AddBezier((New-Object System.Drawing.PointF 680, 860),
-                (New-Object System.Drawing.PointF 590, 780),
-                (New-Object System.Drawing.PointF 590, 710),
-                (New-Object System.Drawing.PointF 590, 710))
-# Back to top
-$drop.AddBezier((New-Object System.Drawing.PointF 590, 710),
-                (New-Object System.Drawing.PointF 590, 660),
-                (New-Object System.Drawing.PointF 630, 620),
-                (New-Object System.Drawing.PointF 680, 620))
-$drop.CloseFigure()
-$gfx.FillPath($mint, $drop)
-
-# drop highlight (inner white crescent)
-$dropIn = New-Object System.Drawing.Drawing2D.GraphicsPath
-$dropIn.AddBezier((New-Object System.Drawing.PointF 660, 645),
-                  (New-Object System.Drawing.PointF 690, 645),
-                  (New-Object System.Drawing.PointF 720, 680),
-                  (New-Object System.Drawing.PointF 720, 730))
-$dropIn.AddBezier((New-Object System.Drawing.PointF 720, 730),
-                  (New-Object System.Drawing.PointF 720, 790),
-                  (New-Object System.Drawing.PointF 680, 840),
-                  (New-Object System.Drawing.PointF 680, 840))
-$dropIn.AddBezier((New-Object System.Drawing.PointF 680, 840),
-                  (New-Object System.Drawing.PointF 630, 790),
-                  (New-Object System.Drawing.PointF 620, 730),
-                  (New-Object System.Drawing.PointF 635, 685))
-$dropIn.AddBezier((New-Object System.Drawing.PointF 635, 685),
-                  (New-Object System.Drawing.PointF 630, 645),
-                  (New-Object System.Drawing.PointF 650, 640),
-                  (New-Object System.Drawing.PointF 660, 645))
-$dropIn.CloseFigure()
-$dropInBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(190, 255, 255, 255))
-$gfx.FillPath($dropInBrush, $dropIn)
-
-$out = "D:\DeepSeek_Harness\TechnoApp\bersihin\assets\icons\app_logo.png"
-$bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
-$bmp.Dispose()
-$gfx.Dispose()
-Write-Host "Saved $out"
+Write-Host "Ikon selesai diperbarui dari $markPath"

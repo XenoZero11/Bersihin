@@ -58,7 +58,7 @@ class _RateCleanerScreenState extends ConsumerState<RateCleanerScreen> {
 
     final booking = _booking;
     final cleanerId = booking?.cleaner.id ?? 'cleaner_1';
-    final cleanerName = booking?.cleaner.name ?? 'Cleaner';
+    final cleanerName = booking?.cleaner.name ?? 'Petugas';
 
     setState(() => _submitting = true);
 
@@ -81,7 +81,7 @@ class _RateCleanerScreenState extends ConsumerState<RateCleanerScreen> {
     });
 
     if (!success) {
-      _showMessage('Penilaian untuk booking ini sudah pernah dikirim.');
+      _showMessage('Penilaian untuk pesanan ini sudah pernah dikirim.');
       return;
     }
 
@@ -90,7 +90,7 @@ class _RateCleanerScreenState extends ConsumerState<RateCleanerScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Terima kasih!'),
         content: Text(
-          'Penilaianmu untuk $cleanerName membantu cleaner kami memberikan '
+          'Penilaianmu untuk $cleanerName membantu petugas kami memberikan '
           'layanan yang lebih baik.',
         ),
         actions: [
@@ -370,7 +370,7 @@ class _BookingIdNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Booking $bookingId',
+      'Pesanan $bookingId',
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: AppTheme.textSecondaryOf(context),
@@ -404,7 +404,7 @@ class _AlreadyRatedView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Terima kasih, penilaianmu untuk booking ini sudah kami terima.',
+              'Terima kasih, penilaianmu untuk pesanan ini sudah kami terima.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppTheme.textSecondaryOf(context),

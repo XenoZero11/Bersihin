@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
@@ -30,14 +31,14 @@ class ServicesScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'What do you need cleaned?',
+            'Apa yang perlu dibersihkan?',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Choose a service that fits your needs',
+            'Pilih layanan sesuai kebutuhanmu',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: AppTheme.textSecondaryOf(context),
             ),
@@ -48,6 +49,7 @@ class ServicesScreen extends ConsumerWidget {
                 service: service,
                 isSelected: bookingFlow.selectedService?.id == service.id,
                 onTap: () {
+                  Haptics.tap();
                   notifier.selectService(service);
                   context.push('/customize');
                 },
@@ -129,7 +131,7 @@ class _ServiceTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'from ${formatCurrencyWithK(service.basePrice)}',
+                      'mulai ${formatCurrencyWithK(service.basePrice)}',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppTheme.primaryGreen,

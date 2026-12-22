@@ -16,7 +16,7 @@ import 'support/fake_image_http.dart';
 
 /// Langkah pemesanan yang bisa dipilih pengguna lewat UI:
 /// Home -> /choose-place -> /services -> /customize -> /addons -> /schedule
-/// -> /checkout (metode bayar dipilih DI SINI) -> /payment.
+/// -> /checkout -> /payment (metode bayar dipilih DI SINI).
 void main() {
   late ProviderContainer container;
 
@@ -62,19 +62,14 @@ void main() {
       expect(flow.selectedDate, isNotNull);
       expect(flow.selectedTimeSlot, isNotNull);
 
-      // Metode pembayaran baru dipilih di layar /checkout, jadi tidak boleh
-      // ikut menentukan apakah /checkout boleh dibuka.
+      // Metode pembayaran dipilih di layar /payment, bukan /checkout.
       expect(flow.selectedPaymentMethod, isNull);
       expect(notifier().canOpenCheckout, isTrue);
-      expect(notifier().isReadyToPay, isFalse);
+      expect(notifier().isReadyToPay, isTrue);
     });
 
-    test('checkout belum siap dibayar sebelum metode pembayaran dipilih', () {
+    test('checkout siap dibayar setelah langkah sebelumnya lengkap', () {
       fillStepsBeforeCheckout();
-
-      expect(notifier().isReadyToPay, isFalse);
-
-      notifier().selectPaymentMethod(kPaymentMethods.first);
 
       expect(notifier().isReadyToPay, isTrue);
     });
@@ -189,28 +184,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('menampilkan metode pembayaran walau belum ada yang dipilih',
+    testWidgets('menampilkan ringkasan pesanan tanpa pemilihan metode bayar',
         (tester) async {
       fillStepsBeforeCheckout();
 
       await pumpCheckout(tester);
 
-      expect(find.text('Please complete all previous steps'), findsNothing);
-      expect(find.text('Payment method'), findsOneWidget);
-      for (final method in kPaymentMethods) {
-        expect(find.text(method.name), findsOneWidget);
-      }
+      expect(find.text('Lengkapi semua langkah sebelumnya terlebih dahulu'), findsNothing);
+      expect(find.text('Payment method'), findsNothing);
+      expect(find.textContaining('Lanjut ke pembayaran'), findsOneWidget);
     });
 
     testWidgets('checkout tetap terkunci bila langkah sebelumnya bolong',
         (tester) async {
       await pumpCheckout(tester);
 
-      expect(find.text('Please complete all previous steps'), findsOneWidget);
-      expect(find.text('Payment method'), findsNothing);
+      expect(find.text('Lengkapi semua langkah sebelumnya terlebih dahulu'), findsOneWidget);
+      expect(find.textContaining('Lanjut ke pembayaran'), findsNothing);
     });
 
-    testWidgets('tombol lanjut ke pembayaran menunggu metode dipilih',
+    testWidgets('tombol lanjut ke pembayaran aktif setelah langkah lengkap',
         (tester) async {
       fillStepsBeforeCheckout();
 
@@ -219,23 +212,15 @@ void main() {
       var button = tester.widget<ElevatedButton>(
         find.byType(ElevatedButton).first,
       );
-      expect(button.onPressed, isNull);
-
-      await tester.tap(find.text(kPaymentMethods.first.name).first);
-      await tester.pumpAndSettle();
-
-      button = tester.widget<ElevatedButton>(
-        find.byType(ElevatedButton).first,
-      );
       expect(button.onPressed, isNotNull);
-      expect(state().selectedPaymentMethod, isNotNull);
     });
   });
 
   group('Alur nyata lewat router aplikasi', () {
     /// Memakai [appRouterProvider] asli: membuktikan rute /checkout dan
     /// /payment benar-benar bisa dicapai tanpa login.
-    testWidgets('checkout -> pilih metode -> halaman pembayaran', (tester) async {
+    testWidgets('checkout -> lanjut ke pembayaran -> pilih metode di payment',
+        (tester) async {
       tester.view.physicalSize = const Size(1600, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -258,14 +243,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Payment method'), findsOneWidget);
+      // Checkout tidak lagi menampilkan pemilihan metode bayar
+      expect(find.text('Payment method'), findsNothing);
+      expect(find.textContaining('Lanjut ke pembayaran'), findsOneWidget);
 
-      await tester.tap(find.text(kPaymentMethods.first.name).first);
-      await tester.pumpAndSettle();
-
+      // Klik lanjut ke pembayaran
       await tester.tap(find.textContaining('Lanjut ke pembayaran'));
       await tester.pumpAndSettle();
 
+      // Di layar Payment, pilih metode bayar
       expect(find.text('Pembayaran'), findsOneWidget);
       expect(find.text('Pilih metode pembayaran'), findsOneWidget);
     });
@@ -297,20 +283,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // /customize -> /addons
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue').last);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Lanjut').last);
       await tester.pumpAndSettle();
 
       // /addons -> /schedule
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue').last);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Lanjut').last);
       await tester.pumpAndSettle();
 
       // /schedule -> /checkout (tanggal & slot sudah terisi)
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue').last);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Lanjut').last);
       await tester.pumpAndSettle();
 
-      // Checkout terbuka dan metode bayar bisa dipilih.
-      expect(find.text('Please complete all previous steps'), findsNothing);
-      expect(find.text('Payment method'), findsOneWidget);
+      // Checkout terbuka (tanpa pemilihan metode bayar di sini).
+      expect(find.text('Lengkapi semua langkah sebelumnya terlebih dahulu'), findsNothing);
+      expect(find.text('Payment method'), findsNothing);
+      expect(find.textContaining('Lanjut ke pembayaran'), findsOneWidget);
       expect(container.read(bookingFlowProvider).selectedService,
           isNotNull);
     });
@@ -369,15 +356,15 @@ void main() {
       await tester.tap(find.text(kServices.first.name).first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Please select place and service first'), findsNothing);
+      expect(find.text('Pilih tempat dan layanan terlebih dahulu'), findsNothing);
       expect(container.read(bookingFlowProvider).selectedService, isNotNull);
       expect(find.text(kServices.first.name), findsWidgets);
 
       // 5. /customize -> /addons tetap berjalan normal.
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue').first);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Lanjut').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Add extra services'), findsOneWidget);
+      expect(find.text('Tambah layanan ekstra'), findsOneWidget);
     });
 
     testWidgets('tombol lanjut di choose-place menunggu tipe & ukuran tempat',
@@ -475,7 +462,7 @@ void main() {
 
       expect(find.text('Berlangsung'), findsNothing);
       expect(find.text('Riwayat'), findsOneWidget);
-      expect(find.text('COMPLETED'), findsWidgets);
+      expect(find.text('SELESAI'), findsWidgets);
     });
 
     testWidgets('booking berjalan tetap tampil di section Berlangsung',
@@ -487,7 +474,7 @@ void main() {
       await pumpBookings(tester);
 
       expect(find.text('Berlangsung'), findsOneWidget);
-      expect(find.text('ON THE WAY'), findsOneWidget);
+      expect(find.text('DALAM PERJALANAN'), findsOneWidget);
     });
   });
 }

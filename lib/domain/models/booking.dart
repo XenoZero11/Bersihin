@@ -110,7 +110,7 @@ abstract class PaymentMethod with _$PaymentMethod {
 const List<PaymentMethod> kPaymentMethods = [
   PaymentMethod.ewallet(
     id: 'ewallet',
-    name: 'E-Wallet',
+    name: 'Dompet Digital',
     description: 'GoPay, OVO, DANA',
     iconPath: 'assets/icons/ewallet.svg',
     providers: ['GoPay', 'OVO', 'DANA'],
@@ -125,7 +125,7 @@ const List<PaymentMethod> kPaymentMethods = [
   PaymentMethod.qris(
     id: 'qris',
     name: 'QRIS',
-    description: 'Scan to pay',
+    description: 'Pindai untuk bayar',
     iconPath: 'assets/icons/qris.svg',
   ),
 ];

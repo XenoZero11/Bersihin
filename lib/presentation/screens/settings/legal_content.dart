@@ -40,7 +40,7 @@ const LegalDocument kTermsDocument = LegalDocument(
       heading: '1. Tentang BersihIn',
       paragraphs: <String>[
         'BersihIn adalah platform yang mempertemukan pengguna yang membutuhkan '
-            'layanan kebersihan rumah dengan cleaner independen yang '
+            'layanan kebersihan rumah dengan petugas independen yang '
             'menyediakan jasa tersebut di wilayah kota Anda.',
         'Dengan membuat akun dan menggunakan aplikasi BersihIn, Anda menyatakan '
             'bahwa Anda menyetujui seluruh ketentuan yang tertulis dalam '
@@ -74,7 +74,7 @@ const LegalDocument kTermsDocument = LegalDocument(
       heading: '4. Pembayaran',
       paragraphs: <String>[
         'Pembayaran diproses melalui payment gateway pihak ketiga yang '
-            'tercara. Data kartu dan kredensial pembayaran tidak pernah '
+            'tercatat. Data kartu dan kredensial pembayaran tidak pernah '
             'disimpan di perangkat Anda maupun di server BersihIn.',
         'Jika pembayaran berhasil tetapi pesanan tidak dapat dijadwalkan, '
             'dana Anda dikembalikan secara penuh sesuai metode pembayaran '
@@ -87,17 +87,17 @@ const LegalDocument kTermsDocument = LegalDocument(
         'Pembatalan tanpa biaya dapat dilakukan paling lambat 12 jam sebelum '
             'jadwal pembersihan dimulai.',
         'Pembatalan dalam waktu kurang dari 12 jam dapat dikenakan biaya 50 '
-            'persen dari nilai pesanan karena cleaner sudah menyiapkan jadwal '
+            'persen dari nilai pesanan karena petugas sudah menyiapkan jadwal '
             'dan perjalanan.',
       ],
     ),
     LegalSection(
       heading: '6. Penilaian dan ulasan',
       paragraphs: <String>[
-        'Setelah pembersihan selesai, Anda dapat memberikan rating dan '
+        'Setelah pembersihan selesai, Anda dapat memberikan penilaian dan '
             'ulasan. Ulasan hanya boleh berisi pengalaman nyata dan tidak '
             'memuat kata kasar atau informasi pribadi pihak lain.',
-        'Rating yang Anda berikan dapat memengaruhi penempatan cleaner di '
+        'Penilaian yang Anda berikan dapat memengaruhi penempatan petugas di '
             'daftar layanan berikutnya.',
       ],
     ),
@@ -106,7 +106,7 @@ const LegalDocument kTermsDocument = LegalDocument(
       paragraphs: <String>[
         'Anda bertanggung jawab memastikan akses yang aman ke properti yang '
             'dibereskan, misalnya dengan memberi kode akses atau instruksi '
-            'khusus kepada cleaner.',
+            'khusus kepada petugas.',
         'Kerusakan properti yang timbul karena kelalaian dalam komunikasi '
             'akses menjadi tanggung jawab pengguna, sesuai hukum yang '
             'berlaku.',
@@ -171,7 +171,7 @@ const LegalDocument kPrivacyDocument = LegalDocument(
     LegalSection(
       heading: '4. Berbagi data',
       paragraphs: <String>[
-        'Data dapat dibagikan kepada cleaner yang ditugaskan untuk '
+        'Data dapat dibagikan kepada petugas yang ditugaskan untuk '
             'menyelesaikan pembersihan di alamat Anda, dengan informasi '
             'sedikit mungkin yang diperlukan untuk mengerjakan tugas.',
         'Kami juga dapat mengalihkan data kepada otoritas hukum bila '

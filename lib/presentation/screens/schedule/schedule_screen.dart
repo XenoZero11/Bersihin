@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../domain/models/index.dart';
 import '../../../../domain/providers/booking_provider.dart';
@@ -78,18 +79,18 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Pick a time', style: theme.textTheme.titleLarge),
+        title: Text('Pilih Jadwal', style: theme.textTheme.titleLarge),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'When would you like the cleaning?',
+            'Kapan jadwal pembersihannya?',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
-            'Select a date and time slot',
+            'Pilih tanggal dan jam',
             style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
           ),
           const SizedBox(height: 24),
@@ -221,7 +222,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
 
           // Time slots
           Text(
-            'Available time slots',
+            'Jam tersedia',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -260,7 +261,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
 
           // Access notes
           Text(
-            'Access notes (optional)',
+            'Catatan akses (opsional)',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -268,7 +269,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             onChanged: notifier.setAccessNotes,
             maxLines: 3,
             decoration: InputDecoration(
-              hintText: 'e.g., Gate code, parking info, special instructions...',
+              hintText: 'Contoh: kode pagar, info parkir, instruksi khusus...',
               hintStyle: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -290,9 +291,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: bookingFlow.selectedDate != null && bookingFlow.selectedTimeSlot != null
-                  ? () => context.push('/checkout')
+                  ? () {
+                      Haptics.medium();
+                      context.push('/checkout');
+                    }
                   : null,
-              child: const Text('Continue'),
+              child: const Text('Lanjut'),
             ),
           ),
 

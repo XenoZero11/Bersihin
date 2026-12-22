@@ -9,8 +9,8 @@ import '../../presentation/screens/checkout/checkout_screen.dart';
 import '../../presentation/screens/choose_place/choose_place_screen.dart';
 import '../../presentation/screens/customize/customize_screen.dart';
 import '../../presentation/screens/favorites/favorites_screen.dart';
-import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/messages/messages_screen.dart';
+import '../../presentation/screens/onboarding/app_entry_screen.dart';
 import '../../presentation/screens/checkout/payment_screen.dart';
 import '../../presentation/screens/payment/payment_result_screen.dart';
 import '../../presentation/screens/profile/profile_screen.dart';
@@ -35,7 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         name: 'home',
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) => const AppEntryScreen(),
       ),
       // --- Alur pemesanan ---
       GoRoute(

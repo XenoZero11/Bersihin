@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
@@ -23,18 +24,18 @@ class AddonsScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Add-ons', style: theme.textTheme.titleLarge),
+        title: Text('Tambahan', style: theme.textTheme.titleLarge),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Add extra services',
+            'Tambah layanan ekstra',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
-            'Optional extras for your cleaning',
+            'Layanan tambahan opsional untuk pembersihanmu',
             style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
           ),
           const SizedBox(height: 24),
@@ -58,13 +59,13 @@ class AddonsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _PriceRow(
-                  label: 'Base service',
+                  label: 'Layanan utama',
                   value: formatCurrency(notifier.basePrice),
                 ),
                 if (notifier.addonsPrice > 0) ...[
                   const SizedBox(height: 8),
                   _PriceRow(
-                    label: 'Add-ons (${bookingFlow.selectedAddons.length})',
+                    label: 'Tambahan (${bookingFlow.selectedAddons.length})',
                     value: formatCurrency(notifier.addonsPrice),
                     isPositive: true,
                   ),
@@ -73,7 +74,7 @@ class AddonsScreen extends ConsumerWidget {
                 Divider(color: AppTheme.dividerOf(context)),
                 const SizedBox(height: 12),
                 _PriceRow(
-                  label: 'Estimated total',
+                  label: 'Perkiraan total',
                   value: formatCurrency(notifier.totalPrice),
                   isTotal: true,
                 ),
@@ -87,8 +88,11 @@ class AddonsScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => context.go('/schedule'),
-              child: const Text('Continue'),
+              onPressed: () {
+                Haptics.medium();
+                context.go('/schedule');
+              },
+              child: const Text('Lanjut'),
             ),
           ),
 

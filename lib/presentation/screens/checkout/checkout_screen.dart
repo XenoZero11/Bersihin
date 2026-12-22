@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/haptics.dart';
 import '../../widgets/app_bottom_nav_bar.dart';
 import '../../../../core/utils/currency.dart';
 import '../../../../domain/models/index.dart';
@@ -18,8 +19,10 @@ class CheckoutScreen extends ConsumerWidget {
 
     if (!notifier.canOpenCheckout) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Checkout')),
-        body: const Center(child: Text('Please complete all previous steps')),
+        appBar: AppBar(title: const Text('Ringkasan Pesanan')),
+        body: const Center(
+          child: Text('Lengkapi semua langkah sebelumnya terlebih dahulu'),
+        ),
       );
     }
 
@@ -30,7 +33,7 @@ class CheckoutScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.canPop() ? context.pop() : context.go('/'),
         ),
-        title: Text('Checkout', style: theme.textTheme.titleLarge),
+        title: Text('Ringkasan Pesanan', style: theme.textTheme.titleLarge),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -118,7 +121,7 @@ class CheckoutScreen extends ConsumerWidget {
 
           // Promo code
           Text(
-            'Promo code',
+            'Kode promo',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -129,7 +132,7 @@ class CheckoutScreen extends ConsumerWidget {
                   controller: TextEditingController(text: bookingFlow.promoCode),
                   onChanged: notifier.setPromoCode,
                   decoration: InputDecoration(
-                    hintText: 'Enter promo code',
+                    hintText: 'Masukkan kode promo',
                     hintStyle: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryOf(context)),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -155,27 +158,12 @@ class CheckoutScreen extends ConsumerWidget {
                   side: BorderSide(color: AppTheme.primaryGreen),
                 ),
                 child: Text(
-                  'Apply',
+                  'Terapkan',
                   style: theme.textTheme.labelLarge?.copyWith(color: AppTheme.primaryGreen),
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 24),
-
-          // Payment method
-          Text(
-            'Payment method',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
-
-          ...kPaymentMethods.map((method) => _PaymentMethodTile(
-                method: method,
-                isSelected: bookingFlow.selectedPaymentMethod?.id == method.id,
-                onTap: () => notifier.selectPaymentMethod(method),
-              )),
 
           const SizedBox(height: 24),
 
@@ -190,13 +178,13 @@ class CheckoutScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _PriceRow(
-                  label: 'Cleaning service',
+                  label: 'Layanan kebersihan',
                   value: formatCurrency(notifier.basePrice),
                 ),
                 if (notifier.addonsPrice > 0) ...[
                   const SizedBox(height: 8),
                   _PriceRow(
-                    label: 'Add-ons',
+                    label: 'Tambahan',
                     value: formatCurrency(notifier.addonsPrice),
                     isPositive: true,
                   ),
@@ -204,7 +192,7 @@ class CheckoutScreen extends ConsumerWidget {
                 if (notifier.discount > 0) ...[
                   const SizedBox(height: 8),
                   _PriceRow(
-                    label: 'Discount (${bookingFlow.promoCode})',
+                    label: 'Diskon (${bookingFlow.promoCode})',
                     value: '-${formatCurrency(notifier.discount)}',
                     isPositive: false,
                   ),
@@ -213,7 +201,7 @@ class CheckoutScreen extends ConsumerWidget {
                 Divider(color: AppTheme.dividerOf(context)),
                 const SizedBox(height: 12),
                 _PriceRow(
-                  label: 'Platform fee',
+                  label: 'Biaya platform',
                   value: formatCurrency(notifier.platformFee),
                 ),
                 const SizedBox(height: 12),
@@ -235,7 +223,10 @@ class CheckoutScreen extends ConsumerWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: notifier.isReadyToPay
-                  ? () => context.push('/payment')
+                  ? () {
+                      Haptics.medium();
+                      context.push('/payment');
+                    }
                   : null,
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -276,105 +267,6 @@ class CheckoutScreen extends ConsumerWidget {
       default:
         return Icons.cleaning_services_outlined;
     }
-  }
-}
-
-IconData _getPaymentIcon(String? iconPath) {
-  if (iconPath == null) return Icons.payment_outlined;
-  switch (iconPath) {
-    case 'gopay':
-      return Icons.account_balance_wallet_outlined;
-    case 'ovo':
-      return Icons.account_balance_outlined;
-    case 'dana':
-      return Icons.payment_outlined;
-    case 'bca':
-    case 'mandiri':
-    case 'bni':
-      return Icons.account_balance_outlined;
-    case 'qris':
-      return Icons.qr_code_outlined;
-    default:
-      return Icons.payment_outlined;
-  }
-}
-
-class _PaymentMethodTile extends StatelessWidget {
-  final PaymentMethod method;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _PaymentMethodTile({
-    required this.method,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.cardOf(context),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isSelected ? AppTheme.primaryGreen : AppTheme.dividerOf(context),
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppTheme.primaryGreen.withValues(alpha: 0.1)
-                      : AppTheme.backgroundOf(context),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  _getPaymentIcon(method.iconPath),
-                  color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondaryOf(context),
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      method.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      method.description,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTheme.textSecondaryOf(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (isSelected)
-                Icon(Icons.check_circle, color: AppTheme.primaryGreen, size: 24)
-              else
-                Icon(Icons.radio_button_unchecked, color: AppTheme.textSecondaryOf(context), size: 24),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

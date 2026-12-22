@@ -263,8 +263,8 @@ class BookingFlowNotifier extends _$BookingFlowNotifier {
            state.selectedTimeSlot != null;
   }
 
-  /// Pesanan siap dibayar: langkah sebelumnya lengkap dan metode bayar dipilih.
-  bool get isReadyToPay => canOpenCheckout && state.selectedPaymentMethod != null;
+  /// Pesanan siap dibayar: langkah sebelumnya lengkap (metode bayar dipilih di layar Payment).
+  bool get isReadyToPay => canOpenCheckout;
 
   DateTime? get selectedDateTime {
     if (state.selectedDate != null && state.selectedTimeSlot != null) {

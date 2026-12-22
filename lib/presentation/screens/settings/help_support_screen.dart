@@ -32,8 +32,8 @@ const List<_FaqItem> _kFaqItems = [
   ),
   _FaqItem(
     question: 'Bagaimana cara menggunakan promo?',
-    answer: 'Buka menu Promo dari Home untuk melihat promo yang sedang aktif, '
-        'atau masukkan kode promo pada halaman Checkout lalu tekan Terapkan. '
+    answer: 'Buka menu Promo dari halaman utama untuk melihat promo yang sedang aktif, '
+        'atau masukkan kode promo pada halaman Ringkasan Pesanan lalu tekan Terapkan. '
         'Potongan harga dihitung otomatis dari subtotal pesananmu.',
   ),
   _FaqItem(

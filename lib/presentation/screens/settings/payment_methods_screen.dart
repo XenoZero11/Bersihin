@@ -252,7 +252,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
               ? EmptyState(
                   icon: Icons.credit_card_off_outlined,
                   title: 'Belum ada metode pembayaran',
-                  message: 'Simpan metode favoritmu supaya checkout berikutnya '
+                  message: 'Simpan metode favoritmu supaya pembayaran berikutnya '
                       'lebih cepat.',
                   actionLabel: 'Tambah Metode',
                   onAction: _openAddSheet,
