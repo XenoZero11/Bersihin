@@ -1,20 +1,69 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primaryGreen = Color(0xFF2E7D32);
-  static const Color primaryGreenLight = Color(0xFF4CAF50);
-  static const Color primaryGreenDark = Color(0xFF1B5E20);
-  static const Color accentOrange = Color(0xFFFF9800);
-  static const Color accentRed = Color(0xFFF44336);
-  static const Color backgroundLight = Color(0xFFF5F5F5);
+  // Palet utama baru (selaras dengan desain Figma BersihIn — Teal Modern).
+  // Nama konstanta lama (`primaryGreen`, dkk.) dipertahankan agar seluruh layar
+  // langsung mengikuti palet baru tanpa memutus referensi yang ada.
+  static const Color primaryTeal = Color(0xFF0B91A8);
+  static const Color tealDark = Color(0xFF0E809E);
+  static const Color tealLight = Color(0xFF12A4AB);
+  static const Color ctaStart = Color(0xFF0B929B);
+  static const Color ctaEnd = Color(0xFF14A8A4);
+  static const Color tealTint = Color(0xFFF1FBFB);
+  static const Color tealTintStrong = Color(0xFFE3F5F5);
+
+  static const Color primaryGreen = primaryTeal;
+  static const Color primaryGreenLight = tealLight;
+  static const Color primaryGreenDark = tealDark;
+  static const Color accentOrange = Color(0xFFFFC76B);
+  static const Color accentRed = Color(0xFFB23A3A);
+  static const Color backgroundLight = Color(0xFFF5F9FA);
   static const Color cardBackground = Colors.white;
-  static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF757575);
-  static const Color dividerColor = Color(0xFFE0E0E0);
-  static const Color successGreen = Color(0xFF4CAF50);
-  static const Color warningOrange = Color(0xFFFF9800);
-  static const Color errorRed = Color(0xFFF44336);
-  static const Color infoBlue = Color(0xFF2196F3);
+  static const Color textPrimary = Color(0xFF132B35);
+  static const Color textSecondary = Color(0xFF567178);
+  static const Color textMuted = Color(0xFF7D939A);
+  static const Color dividerColor = Color(0xFFE6EFF1);
+  static const Color successGreen = Color(0xFF0A9B82);
+  static const Color warningOrange = Color(0xFFE9A22A);
+  static const Color errorRed = Color(0xFFD64545);
+  static const Color infoBlue = Color(0xFF0284C7);
+
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [tealDark, tealLight],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient ctaGradient = LinearGradient(
+    colors: [ctaStart, ctaEnd],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static List<BoxShadow> cardShadow(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) return const [];
+    return [
+      BoxShadow(
+        color: const Color(0xFF0E4A56).withValues(alpha: 0.06),
+        blurRadius: 18,
+        offset: const Offset(0, 6),
+      ),
+      BoxShadow(
+        color: const Color(0xFF0E4A56).withValues(alpha: 0.03),
+        blurRadius: 3,
+        offset: const Offset(0, 1),
+      ),
+    ];
+  }
+
+  static List<BoxShadow> ctaShadow = [
+    BoxShadow(
+      color: primaryTeal.withValues(alpha: 0.28),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+    ),
+  ];
 
   static const String fontFamily = 'Inter';
 
@@ -161,15 +210,15 @@ class AppTheme {
   // Dark theme
   // ---------------------------------------------------------------------------
 
-  static const Color darkBackground = Color(0xFF111613);
-  static const Color darkCardBackground = Color(0xFF1B221E);
-  static const Color darkElevated = Color(0xFF242D28);
-  static const Color darkPrimaryGreen = Color(0xFF81C784);
-  static const Color darkDividerColor = Color(0xFF2F3A34);
-  static const Color darkTextPrimary = Color(0xFFECF1ED);
-  static const Color darkTextSecondary = Color(0xFF9AA8A0);
+  static const Color darkBackground = Color(0xFF0C171B);
+  static const Color darkCardBackground = Color(0xFF132329);
+  static const Color darkElevated = Color(0xFF1B3038);
+  static const Color darkPrimaryGreen = Color(0xFF3FC3D1);
+  static const Color darkDividerColor = Color(0xFF243B44);
+  static const Color darkTextPrimary = Color(0xFFEAF4F6);
+  static const Color darkTextSecondary = Color(0xFF8FAAB2);
 
-  /// Theme gelap dengan palet hijau Material 3.
+  /// Theme gelap dengan palet teal modern.
   ///
   /// Sengaja ditulis sebagai `ThemeData` utuh (bukan `lightTheme.copyWith`)
   /// karena `lightTheme.textTheme` memakai warna teks yang di-hardcode gelap —
@@ -180,19 +229,19 @@ class AppTheme {
     brightness: Brightness.dark,
     scaffoldBackgroundColor: darkBackground,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: primaryGreen,
+      seedColor: primaryTeal,
       brightness: Brightness.dark,
       primary: darkPrimaryGreen,
-      onPrimary: const Color(0xFF0B1F0E),
-      primaryContainer: primaryGreenDark,
-      onPrimaryContainer: const Color(0xFFC8E6C9),
-      secondary: const Color(0xFFA5D6A7),
+      onPrimary: const Color(0xFF062026),
+      primaryContainer: tealDark,
+      onPrimaryContainer: const Color(0xFFCFF2F5),
+      secondary: const Color(0xFF6BD7DF),
       tertiary: accentOrange,
       surface: darkCardBackground,
       onSurface: darkTextPrimary,
       surfaceContainerHighest: darkElevated,
       onSurfaceVariant: darkTextSecondary,
-      error: const Color(0xFFEF9A9A),
+      error: const Color(0xFFF29B9B),
       outline: darkDividerColor,
     ),
     textTheme: const TextTheme(

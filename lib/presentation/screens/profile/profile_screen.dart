@@ -30,124 +30,174 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Profile header
+          // Profile header (Teal gradient card matching Stitch)
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppTheme.cardOf(context),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.dividerOf(context)),
+              gradient: Theme.of(context).brightness == Brightness.dark
+                  ? const LinearGradient(
+                      colors: [Color(0xFF0A3945), Color(0xFF0D5B66)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : AppTheme.heroGradient,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.tealDark.withValues(alpha: 0.22),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 36,
-                  backgroundColor: AppTheme.dividerOf(context),
+                  radius: 30,
+                  backgroundColor: Colors.white.withValues(alpha: 0.22),
                   backgroundImage: user.avatarUrl.isEmpty
                       ? null
                       : NetworkImage(user.avatarUrl),
                   child: user.avatarUrl.isEmpty
-                      ? Icon(
-                          Icons.person,
-                          size: 36,
-                          color: AppTheme.textSecondaryOf(context),
+                      ? Text(
+                          _initialsFor(user.name),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
                         )
                       : null,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         user.name.isEmpty ? 'Tamu' : user.name,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          fontSize: 18,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         user.email.isEmpty ? 'Belum masuk' : user.email,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textSecondaryOf(context),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.85),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondaryOf(context)),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              user.address.isEmpty
-                                  ? 'Alamat belum diatur'
-                                  : user.address,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppTheme.textSecondaryOf(context),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                user.address.isEmpty
+                                    ? 'Alamat belum diatur'
+                                    : user.address,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.star, color: Colors.amber, size: 18),
-                        const SizedBox(width: 4),
-                        Text(
-                          user.rating.toStringAsFixed(1),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () => context.push('/settings/personal-info'),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.20),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    Text(
-                      '${user.totalBookings} Pesanan',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTheme.textSecondaryOf(context),
-                      ),
+                    child: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 20,
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
 
-          // Stats row
-          Row(
-            children: [
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.confirmation_number_outlined,
-                  value: user.totalBookings.toString(),
-                  label: 'Pesanan',
-                ),
+          // Unified 3-column stats card (matching Stitch)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            decoration: BoxDecoration(
+              color: AppTheme.cardOf(context),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.star_outline,
-                  value: user.rating.toStringAsFixed(1),
-                  label: 'Rating',
-                ),
+              boxShadow: AppTheme.cardShadow(context),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      value: user.totalBookings.toString(),
+                      label: 'Pesanan',
+                    ),
+                  ),
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: AppTheme.dividerOf(context),
+                  ),
+                  Expanded(
+                    child: _StatCard(
+                      value: user.rating.toStringAsFixed(1),
+                      label: 'Penilaian',
+                    ),
+                  ),
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: AppTheme.dividerOf(context),
+                  ),
+                  Expanded(
+                    child: _StatCard(
+                      value: kPromos
+                          .where((promo) => promo.isActive)
+                          .length
+                          .toString(),
+                      label: 'Promo',
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _StatCard(
-                  icon: Icons.local_offer_outlined,
-                  value: kPromos.where((promo) => promo.isActive).length
-                      .toString(),
-                  label: 'Promo',
-                ),
-              ),
-            ],
+            ),
           ),
 
           const SizedBox(height: 24),
@@ -207,7 +257,7 @@ class ProfileScreen extends ConsumerWidget {
           // Version info
           Center(
             child: Text(
-              'BersihIn · Versi 1.0.0',
+              'BersihIn · Versi 1.0.4+3',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.textSecondaryOf(context),
               ),
@@ -220,15 +270,22 @@ class ProfileScreen extends ConsumerWidget {
       bottomNavigationBar: const AppBottomNavBar(currentIndex: 3),
     );
   }
+  static String _initialsFor(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'T';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+    }
+    return parts.first[0].toUpperCase();
+  }
 }
 
 class _StatCard extends StatelessWidget {
-  final IconData icon;
   final String value;
   final String label;
 
   const _StatCard({
-    required this.icon,
     required this.value,
     required this.label,
   });
@@ -237,35 +294,28 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardOf(context),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.dividerOf(context)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppTheme.primaryGreen, size: 24),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppTheme.primaryOf(context),
           ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondaryOf(context),
-            ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: AppTheme.textSecondaryOf(context),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -291,7 +341,7 @@ class _MenuSection extends StatelessWidget {
             title,
             style: theme.textTheme.labelLarge?.copyWith(
               color: AppTheme.textSecondaryOf(context),
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -299,13 +349,20 @@ class _MenuSection extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: AppTheme.cardOf(context),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.dividerOf(context)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+            ),
+            boxShadow: AppTheme.cardShadow(context),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
-            children: items
-                .map((item) => _MenuItemTile(item: item))
-                .toList(),
+            children: items.asMap().entries.map((entry) {
+              return _MenuItemTile(
+                item: entry.value,
+                isLast: entry.key == items.length - 1,
+              );
+            }).toList(),
           ),
         ),
       ],
@@ -315,44 +372,62 @@ class _MenuSection extends StatelessWidget {
 
 class _MenuItemTile extends StatelessWidget {
   final _MenuItem item;
+  final bool isLast;
 
-  const _MenuItemTile({required this.item});
+  const _MenuItemTile({required this.item, this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return InkWell(
       onTap: item.onTap,
-      borderRadius: BorderRadius.circular(12),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: AppTheme.dividerOf(context),
-              width: 0.5,
-            ),
-          ),
+          border: isLast
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                    color: AppTheme.dividerOf(context),
+                    width: 0.7,
+                  ),
+                ),
         ),
         child: Row(
           children: [
-            Icon(
-              item.icon,
-              color: AppTheme.textSecondaryOf(context),
-              size: 22,
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppTheme.darkElevated
+                    : AppTheme.tealTintStrong,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                item.icon,
+                color: AppTheme.primaryOf(context),
+                size: 20,
+              ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.textSecondaryOf(context)),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppTheme.textSecondaryOf(context),
+            ),
           ],
         ),
       ),

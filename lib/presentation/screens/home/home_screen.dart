@@ -34,45 +34,55 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundOf(context),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            Haptics.light();
-            await Future<void>.delayed(const Duration(milliseconds: 400));
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-            // 1. SliverAppBar (Pinned + Location Pill)
+      body: RefreshIndicator(
+        onRefresh: () async {
+          Haptics.light();
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            // 1. SliverAppBar (Curved Teal Header extending into status bar)
             SliverAppBar(
               pinned: true,
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
-              backgroundColor:
-                  AppTheme.backgroundOf(context).withValues(alpha: 0.95),
+              backgroundColor: Colors.transparent,
               automaticallyImplyLeading: false,
               toolbarHeight: _SliverAppBarContent.height,
-              shape: Border(
-                bottom: BorderSide(
-                  color: AppTheme.dividerOf(context).withValues(alpha: 0.6),
+              flexibleSpace: Container(
+                decoration: BoxDecoration(
+                  gradient: Theme.of(context).brightness == Brightness.dark
+                      ? const LinearGradient(
+                          colors: [Color(0xFF0A3945), Color(0xFF0D5B66)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        )
+                      : AppTheme.heroGradient,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(28),
+                  ),
                 ),
-              ),
-              flexibleSpace: _SliverAppBarContent(
-                greeting: greeting,
-                displayName: displayName,
-                locationLabel: locationLabel,
-                initials: initials,
-                onNotificationTap: () => _showNotificationSnackBar(context),
-                onThemeTap: () => context.push('/settings/theme'),
-                onProfileTap: () => context.push('/profile'),
-                onLocationTap: () => context.push('/addresses'),
+                child: SafeArea(
+                  bottom: false,
+                  child: _SliverAppBarContent(
+                    greeting: greeting,
+                    displayName: displayName,
+                    locationLabel: locationLabel,
+                    initials: initials,
+                    onNotificationTap: () => _showNotificationSnackBar(context),
+                    onThemeTap: () => context.push('/settings/theme'),
+                    onProfileTap: () => context.push('/profile'),
+                    onLocationTap: () => context.push('/addresses'),
+                  ),
+                ),
               ),
             ),
 
             // Main Content
             SliverPadding(
-              padding: const EdgeInsets.only(top: 8, bottom: 112),
+              padding: const EdgeInsets.only(top: 18, bottom: 96),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   // 2. Hero Promo Banner
@@ -124,8 +134,7 @@ class HomeScreen extends ConsumerWidget {
                 ]),
               ),
             ),
-            ],
-          ),
+          ],
         ),
       ),
       floatingActionButton: _FloatingActionButton(
@@ -134,7 +143,7 @@ class HomeScreen extends ConsumerWidget {
           context.push('/choose-place');
         },
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: AppBottomNavBar(currentIndex: 0),
     );
   }
@@ -219,8 +228,8 @@ class HomeScreen extends ConsumerWidget {
 /// ============================================================================
 
 class _SliverAppBarContent extends StatelessWidget {
-  /// Tinggi total header: 12 (atas) + 42 (greeting) + 8 + 44 (pill) + 8 (bawah).
-  static const double height = 116;
+  /// Tinggi total header melengkung: 14 (atas) + 44 (greeting) + 12 + 46 (pill) + 16 (bawah).
+  static const double height = 132;
 
   final String greeting;
   final String displayName;
@@ -249,7 +258,7 @@ class _SliverAppBarContent extends StatelessWidget {
 
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,16 +267,22 @@ class _SliverAppBarContent extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
-                padding: const EdgeInsets.all(2),
+                width: 38,
+                height: 38,
+                padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.dividerOf(context)),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(9),
                   child: Image.asset(
                     'assets/icons/app_logo_mark.png',
                     fit: BoxFit.contain,
@@ -287,20 +302,20 @@ class _SliverAppBarContent extends StatelessWidget {
                         fontSize: 12,
                         height: 16 / 12,
                         fontWeight: FontWeight.w400,
-                        color: AppTheme.textSecondaryOf(context)
-                            .withValues(alpha: 0.75),
+                        color: Colors.white.withValues(alpha: 0.82),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       displayName,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontSize: 18,
-                        height: 24 / 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimaryOf(context),
+                        fontSize: 20,
+                        height: 24 / 20,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.2,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -315,7 +330,7 @@ class _SliverAppBarContent extends StatelessWidget {
                 tooltip: 'Notifikasi',
                 badge: true,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               _IconButton(
                 icon: isDark
                     ? Icons.light_mode_outlined
@@ -323,33 +338,39 @@ class _SliverAppBarContent extends StatelessWidget {
                 onTap: onThemeTap,
                 tooltip: 'Ubah tema',
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               _AvatarButton(initials: initials, onTap: onProfileTap),
             ],
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
 
           // Location Pill
           Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: onLocationTap,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(16),
               child: Ink(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                height: 46,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: AppTheme.cardOf(context),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: AppTheme.dividerOf(context)),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF074D59).withValues(alpha: 0.14),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.location_on_outlined,
                       color: AppTheme.primaryOf(context),
-                      size: 22,
+                      size: 20,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -360,13 +381,13 @@ class _SliverAppBarContent extends StatelessWidget {
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14,
                           height: 20 / 14,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                           color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                     ),
                     Icon(
-                      Icons.keyboard_arrow_down,
+                      Icons.keyboard_arrow_down_rounded,
                       color: AppTheme.textSecondaryOf(context),
                     ),
                   ],
@@ -403,28 +424,29 @@ class _IconButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(999),
           child: Ink(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(shape: BoxShape.circle),
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.18),
+            ),
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Icon(
                   icon,
-                  color: AppTheme.textPrimaryOf(context),
-                  size: 24,
+                  color: Colors.white,
+                  size: 20,
                 ),
                 if (badge)
                   Positioned(
-                    top: 8,
-                    right: 8,
+                    top: 7,
+                    right: 7,
                     child: Container(
                       width: 8,
                       height: 8,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFFEF9A9A)
-                            : AppTheme.errorRed,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.accentOrange,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -447,11 +469,12 @@ class _AvatarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Material(
-      color: AppTheme.primaryOf(context),
-      shape: const CircleBorder(),
+      color: Colors.white.withValues(alpha: 0.24),
+      shape: const CircleBorder(
+        side: BorderSide(color: Colors.white54, width: 1),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -464,9 +487,9 @@ class _AvatarButton extends StatelessWidget {
               style: theme.textTheme.labelMedium?.copyWith(
                 fontSize: 12,
                 height: 16 / 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.6,
-                color: isDark ? const Color(0xFF0B1F0E) : Colors.white,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                color: Colors.white,
               ),
             ),
           ),
@@ -477,7 +500,7 @@ class _AvatarButton extends StatelessWidget {
 }
 
 /// ============================================================================
-/// 2. Hero Promo Banner
+/// 2. Hero Promo Banner (Mint-to-Sky + Ilustrasi Vektor BersihIn)
 /// ============================================================================
 
 class _HeroPromoBanner extends StatelessWidget {
@@ -488,6 +511,7 @@ class _HeroPromoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -495,126 +519,126 @@ class _HeroPromoBanner extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           child: Ink(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                colors: [
-                  AppTheme.primaryGreen,
-                  AppTheme.primaryGreenDark,
-                ],
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF14353D), Color(0xFF18444E)]
+                    : const [Color(0xFFDFF7F4), Color(0xFFEAF8FF)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.primaryTeal.withValues(alpha: isDark ? 0.12 : 0.10),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  // Decorative circles
-                  Positioned(
-                    top: -32,
-                    right: -24,
-                    child: Container(
-                      width: 144,
-                      height: 144,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.15),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -40,
-                    right: 56,
-                    child: Container(
-                      width: 112,
-                      height: 112,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.10),
-                      ),
-                    ),
-                  ),
-                  // Content — non-positioned child menentukan tinggi Stack.
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryGreenDark,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            'PROMO KHUSUS',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 10,
-                              height: 14 / 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Rumah Bersih,\nPikiran Tenang.',
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            fontSize: 24,
-                            height: 29 / 24,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.25,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Hemat hingga 20% untuk pesanan pertamamu.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontSize: 14,
-                            height: 20 / 14,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: onTap,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.primaryGreenDark,
+              borderRadius: BorderRadius.circular(24),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
+                              horizontal: 10,
+                              vertical: 5,
                             ),
-                            shape: RoundedRectangleBorder(
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.white,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            'Pesan Sekarang',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontSize: 14,
-                              height: 20 / 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.primaryGreenDark,
+                            child: Text(
+                              'PROMO KHUSUS',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                height: 12 / 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                                color: isDark
+                                    ? AppTheme.darkPrimaryGreen
+                                    : AppTheme.successGreen,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          Text(
+                            'Rumah bersih,\npikiran tenang.',
+                            style: theme.textTheme.displaySmall?.copyWith(
+                              fontSize: 21,
+                              height: 26 / 21,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: AppTheme.textPrimaryOf(context),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Hemat hingga 20% untuk pesanan pertamamu.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                              height: 17 / 12,
+                              color: AppTheme.textSecondaryOf(context),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: AppTheme.ctaGradient,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: AppTheme.ctaShadow,
+                            ),
+                            child: ElevatedButton(
+                              onPressed: onTap,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 10,
+                                ),
+                                minimumSize: const Size(0, 38),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                              child: Text(
+                                'Pesan Sekarang',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontSize: 13,
+                                  height: 18 / 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    const SizedBox(
+                      width: 88,
+                      height: 104,
+                      child: CustomPaint(painter: _SprayBottlePainter()),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -622,6 +646,109 @@ class _HeroPromoBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SprayBottlePainter extends CustomPainter {
+  const _SprayBottlePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 128;
+    final sy = size.height / 132;
+    canvas.scale(sx, sy);
+
+    // Soft halo & bubbles
+    canvas.drawCircle(
+      const Offset(68, 72),
+      46,
+      Paint()..color = Colors.white.withValues(alpha: 0.55),
+    );
+    canvas.drawCircle(
+      const Offset(24, 34),
+      9,
+      Paint()..color = Colors.white.withValues(alpha: 0.88),
+    );
+    canvas.drawCircle(
+      const Offset(106, 30),
+      6,
+      Paint()..color = Colors.white.withValues(alpha: 0.85),
+    );
+    canvas.drawCircle(
+      const Offset(110, 90),
+      11,
+      Paint()..color = const Color(0xFFC7EEEC).withValues(alpha: 0.85),
+    );
+    canvas.drawCircle(
+      const Offset(20, 96),
+      7,
+      Paint()..color = const Color(0xFFC7EEEC).withValues(alpha: 0.9),
+    );
+
+    // Sparkles
+    void drawStar(Offset c, double r, Color color) {
+      final path = Path()
+        ..moveTo(c.dx, c.dy - r)
+        ..lineTo(c.dx + r * 0.28, c.dy - r * 0.28)
+        ..lineTo(c.dx + r, c.dy)
+        ..lineTo(c.dx + r * 0.28, c.dy + r * 0.28)
+        ..lineTo(c.dx, c.dy + r)
+        ..lineTo(c.dx - r * 0.28, c.dy + r * 0.28)
+        ..lineTo(c.dx - r, c.dy)
+        ..lineTo(c.dx - r * 0.28, c.dy - r * 0.28)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    drawStar(const Offset(22, 72), 9, const Color(0xFF0B91A8).withValues(alpha: 0.45));
+    drawStar(const Offset(100, 50), 7, const Color(0xFFFFC76B));
+
+    // Neck & nozzle
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(52, 33, 28, 12), const Radius.circular(4)),
+      Paint()..color = const Color(0xFF0B91A8),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(48, 20, 42, 14), const Radius.circular(6)),
+      Paint()..color = const Color(0xFF0E809E),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(38, 23, 12, 7), const Radius.circular(3.5)),
+      Paint()..color = const Color(0xFF14A8A4),
+    );
+
+    // Bottle body with gradient
+    final bodyRect = const Rect.fromLTWH(44, 48, 44, 70);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bodyRect, const Radius.circular(16)),
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFF14A8A4), Color(0xFF0B8698)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(bodyRect),
+    );
+
+    // Label + sparkle
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(50, 66, 32, 34), const Radius.circular(10)),
+      Paint()..color = Colors.white.withValues(alpha: 0.92),
+    );
+    drawStar(const Offset(66, 83), 8.5, const Color(0xFF0B91A8));
+
+    // Shine highlight
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(49, 54, 5, 44), const Radius.circular(3)),
+      Paint()..color = Colors.white.withValues(alpha: 0.22),
+    );
+
+    // Mist dots
+    canvas.drawCircle(const Offset(31, 24), 2.2, Paint()..color = const Color(0xFF14A8A4).withValues(alpha: 0.65));
+    canvas.drawCircle(const Offset(25, 19), 1.8, Paint()..color = const Color(0xFF14A8A4).withValues(alpha: 0.45));
+    canvas.drawCircle(const Offset(27, 29), 1.6, Paint()..color = const Color(0xFF0B91A8).withValues(alpha: 0.5));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// ============================================================================
@@ -768,9 +895,12 @@ class _PromoCarouselItem extends StatelessWidget {
               color: AppTheme.cardOf(context),
               borderRadius: BorderRadius.circular(_kCardRadius),
               border: Border.all(
-                color: isSelected ? primary : AppTheme.dividerOf(context),
-                width: isSelected ? 2 : 1,
+                color: isSelected
+                    ? primary
+                    : AppTheme.dividerOf(context).withValues(alpha: 0.7),
+                width: isSelected ? 1.8 : 1,
               ),
+              boxShadow: AppTheme.cardShadow(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -995,15 +1125,45 @@ class _ServiceGridItem extends StatelessWidget {
   IconData _getServiceIcon(String iconPath) {
     switch (iconPath) {
       case 'assets/icons/general_cleaning.svg':
-        return Icons.cleaning_services;
+        return Icons.auto_awesome_rounded;
       case 'assets/icons/deep_cleaning.svg':
-        return Icons.auto_awesome;
+        return Icons.star_rounded;
       case 'assets/icons/bathroom_kitchen.svg':
-        return Icons.bathtub;
+        return Icons.water_drop_rounded;
       case 'assets/icons/ac_cleaning.svg':
-        return Icons.ac_unit;
+        return Icons.ac_unit_rounded;
       default:
-        return Icons.cleaning_services;
+        return Icons.cleaning_services_rounded;
+    }
+  }
+
+  (Color bg, Color fg) _getServiceColors(String iconPath, bool isDark) {
+    switch (iconPath) {
+      case 'assets/icons/general_cleaning.svg':
+        return (
+          isDark ? const Color(0xFF123244) : const Color(0xFFF0F9FF),
+          isDark ? const Color(0xFF5EC2F2) : const Color(0xFF0284C7),
+        );
+      case 'assets/icons/deep_cleaning.svg':
+        return (
+          isDark ? const Color(0xFF103431) : const Color(0xFFF0FDFA),
+          isDark ? const Color(0xFF4CD4C5) : const Color(0xFF0D9488),
+        );
+      case 'assets/icons/bathroom_kitchen.svg':
+        return (
+          isDark ? const Color(0xFF0F323B) : const Color(0xFFECFEFF),
+          isDark ? const Color(0xFF4CCCE2) : const Color(0xFF0891B2),
+        );
+      case 'assets/icons/ac_cleaning.svg':
+        return (
+          isDark ? const Color(0xFF212445) : const Color(0xFFEEF2FF),
+          isDark ? const Color(0xFF9EA6FA) : const Color(0xFF6366F1),
+        );
+      default:
+        return (
+          isDark ? const Color(0xFF103431) : AppTheme.tealTintStrong,
+          AppTheme.primaryTeal,
+        );
     }
   }
 
@@ -1013,42 +1173,39 @@ class _ServiceGridItem extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final primary = AppTheme.primaryOf(context);
     final icon = _getServiceIcon(service.iconPath);
+    final (chipBg, chipFg) = _getServiceColors(service.iconPath, isDark);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(_kCardRadius),
+        borderRadius: BorderRadius.circular(20),
         child: Ink(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppTheme.cardOf(context),
-            borderRadius: BorderRadius.circular(_kCardRadius),
-            border: Border.all(color: AppTheme.dividerOf(context)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+            ),
+            boxShadow: AppTheme.cardShadow(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Icon Area
+              // Icon Area (pastel chip matching Figma)
               AspectRatio(
                 aspectRatio: 4 / 3,
                 child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    gradient: LinearGradient(
-                      colors: [
-                        primary.withValues(alpha: isDark ? 0.15 : 0.10),
-                        primary.withValues(alpha: isDark ? 0.25 : 0.20),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    color: chipBg,
                   ),
                   child: Center(
                     child: Icon(
                       icon,
-                      color: primary,
+                      color: chipFg,
                       size: 32,
                     ),
                   ),
@@ -1237,8 +1394,11 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
             color: AppTheme.cardOf(context),
-            borderRadius: BorderRadius.circular(_kCardRadius),
-            border: Border.all(color: AppTheme.dividerOf(context)),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+            ),
+            boxShadow: AppTheme.cardShadow(context),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1345,8 +1505,11 @@ class _ActiveBookingCard extends StatelessWidget {
               child: Ink(
                 decoration: BoxDecoration(
                   color: AppTheme.cardOf(context),
-                  borderRadius: BorderRadius.circular(_kCardRadius),
-                  border: Border.all(color: AppTheme.dividerOf(context)),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+                  ),
+                  boxShadow: AppTheme.cardShadow(context),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(_kCardRadius - 1),
@@ -1487,35 +1650,29 @@ class _FloatingActionButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(_kCardRadius),
+        borderRadius: BorderRadius.circular(999),
         child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(_kCardRadius),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            gradient: AppTheme.ctaGradient,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: AppTheme.ctaShadow,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.add,
+                Icons.add_rounded,
                 color: Colors.white,
-                size: 20,
+                size: 18,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
               Text(
                 'Pesan Baru',
                 style: theme.textTheme.labelLarge?.copyWith(
-                  fontSize: 14,
-                  height: 20 / 14,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  height: 18 / 13,
+                  fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),

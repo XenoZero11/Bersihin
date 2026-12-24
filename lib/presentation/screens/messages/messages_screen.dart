@@ -208,11 +208,12 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                   const SizedBox(width: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryGreen,
+                      gradient: AppTheme.ctaGradient,
                       shape: BoxShape.circle,
+                      boxShadow: AppTheme.ctaShadow,
                     ),
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white, size: 22),
+                      icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
                       onPressed: _sendMessage,
                     ),
                   ),
@@ -255,16 +256,22 @@ class _MessageBubble extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.of(context).size.width * 0.7,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: message.isFromMe ? AppTheme.primaryGreen : AppTheme.cardOf(context),
+                gradient: message.isFromMe ? AppTheme.ctaGradient : null,
+                color: message.isFromMe ? null : AppTheme.cardOf(context),
                 borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(16),
-                  topRight: const Radius.circular(16),
-                  bottomLeft: Radius.circular(message.isFromMe ? 16 : 4),
-                  bottomRight: Radius.circular(message.isFromMe ? 4 : 16),
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(message.isFromMe ? 18 : 4),
+                  bottomRight: Radius.circular(message.isFromMe ? 4 : 18),
                 ),
-                border: message.isFromMe ? null : Border.all(color: AppTheme.dividerOf(context)),
+                border: message.isFromMe
+                    ? null
+                    : Border.all(
+                        color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+                      ),
+                boxShadow: AppTheme.cardShadow(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

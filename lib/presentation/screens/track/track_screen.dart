@@ -100,19 +100,25 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Status header
+          // Status header (Teal gradient + stylized mini route map)
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.primaryGreen,
-                  AppTheme.primaryGreenDark,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
+              gradient: Theme.of(context).brightness == Brightness.dark
+                  ? const LinearGradient(
+                      colors: [Color(0xFF0A3945), Color(0xFF0D5B66)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : AppTheme.heroGradient,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.tealDark.withValues(alpha: 0.22),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,62 +126,97 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(
-                        _getStatusLabel(booking.status),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: AppTheme.accentOrange,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _getStatusLabel(booking.status),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(),
                     Text(
                       bookingId,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Text(
                   _headlineFor(booking.status),
-                  style: theme.textTheme.displaySmall?.copyWith(
+                  style: theme.textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
                     height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.access_time, color: Colors.white.withValues(alpha: 0.9), size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      dateFormat.format(booking.scheduledAt),
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 6),
+                Text(
+                  dateFormat.format(booking.scheduledAt),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(Icons.directions_car, color: Colors.white.withValues(alpha: 0.9), size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      _getEtaText(booking.status),
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    height: 132,
+                    width: double.infinity,
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: CustomPaint(painter: _MiniRouteMapPainter()),
+                        ),
+                        Positioned(
+                          left: 10,
+                          bottom: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: AppTheme.cardShadow(context),
+                            ),
+                            child: Text(
+                              _getEtaText(booking.status),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppTheme.primaryTeal,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -188,8 +229,11 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppTheme.cardOf(context),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.dividerOf(context)),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+              ),
+              boxShadow: AppTheme.cardShadow(context),
             ),
             child: Row(
               children: [
@@ -285,8 +329,11 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppTheme.cardOf(context),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.dividerOf(context)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppTheme.dividerOf(context).withValues(alpha: 0.7),
+                ),
+                boxShadow: AppTheme.cardShadow(context),
               ),
               child: Row(
                 children: [
@@ -494,4 +541,109 @@ class _TrackScreenState extends ConsumerState<TrackScreen> {
       }).toList(),
     );
   }
+}
+
+class _MiniRouteMapPainter extends CustomPainter {
+  const _MiniRouteMapPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFDFF0F2),
+    );
+
+    // Park blocks
+    final parkPaint = Paint()..color = const Color(0xFFCBE8DE);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.04, h * 0.08, w * 0.14, h * 0.19),
+        const Radius.circular(8),
+      ),
+      parkPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.72, h * 0.06, w * 0.24, h * 0.28),
+        const Radius.circular(10),
+      ),
+      parkPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.71, h * 0.50, w * 0.18, h * 0.38),
+        const Radius.circular(10),
+      ),
+      Paint()..color = const Color(0xFFCBE8DE).withValues(alpha: 0.75),
+    );
+
+    // Roads (casing + inner)
+    void drawRoads(Color color, double width) {
+      final p = Paint()
+        ..color = color
+        ..strokeWidth = width
+        ..style = PaintingStyle.stroke;
+      canvas.drawLine(Offset(0, h * 0.32), Offset(w, h * 0.32), p);
+      canvas.drawLine(Offset(0, h * 0.72), Offset(w, h * 0.72), p);
+      canvas.drawLine(Offset(w * 0.20, 0), Offset(w * 0.20, h), p);
+      canvas.drawLine(Offset(w * 0.45, 0), Offset(w * 0.45, h), p);
+      canvas.drawLine(Offset(w * 0.67, 0), Offset(w * 0.67, h), p);
+    }
+
+    drawRoads(const Color(0xFFC3DFE2), 14);
+    drawRoads(const Color(0xFFF8FCFC), 10);
+
+    // Dashed route
+    final routePath = Path()
+      ..moveTo(w * 0.20, h * 0.32)
+      ..lineTo(w * 0.67, h * 0.32)
+      ..lineTo(w * 0.67, h * 0.72);
+    final routePaint = Paint()
+      ..color = const Color(0xFF0B929B)
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    for (final metric in routePath.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        canvas.drawPath(
+          metric.extractPath(distance, distance + 7),
+          routePaint,
+        );
+        distance += 13;
+      }
+    }
+
+    // Cleaner pin
+    final start = Offset(w * 0.20, h * 0.32);
+    canvas.drawCircle(start, 15, Paint()..color = const Color(0xFF0B929B).withValues(alpha: 0.20));
+    canvas.drawCircle(start, 8, Paint()..color = const Color(0xFF0B929B));
+    canvas.drawCircle(
+      start,
+      8,
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke,
+    );
+
+    // Home pin
+    final end = Offset(w * 0.67, h * 0.72);
+    canvas.drawCircle(end, 15, Paint()..color = const Color(0xFF0E809E).withValues(alpha: 0.16));
+    canvas.drawCircle(end, 8, Paint()..color = Colors.white);
+    canvas.drawCircle(
+      end,
+      8,
+      Paint()
+        ..color = const Color(0xFF0B929B)
+        ..strokeWidth = 3.2
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
