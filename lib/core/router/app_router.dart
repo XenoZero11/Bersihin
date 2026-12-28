@@ -20,7 +20,7 @@ import '../../presentation/screens/services/promo_screen.dart';
 import '../../presentation/screens/services/services_screen.dart';
 import '../../presentation/screens/settings/help_support_screen.dart';
 import '../../presentation/screens/settings/legal_screen.dart';
-import '../../presentation/screens/settings/payment_methods_screen.dart';
+import '../../presentation/screens/settings/payment_methods_route.dart';
 import '../../presentation/screens/settings/personal_info_screen.dart';
 import '../../presentation/screens/settings/saved_addresses_screen.dart';
 import '../../presentation/screens/settings/theme_screen.dart';
