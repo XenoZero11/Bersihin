@@ -1,0 +1,25 @@
+# Generated audio, subtitles, and render outputs
+vo_tp_v2/
+sfx/
+build/
+tmp/
+hf_tmp/
+*.mp4
+*.wav
+*.mp3
+
+# Shared Flutter app assets (synced from repo root via scripts/sync_assets.py)
+video/assets/img/app_logo*.png
+video/assets/img/bersihin_*.png
+video/assets/img/qris.svg
+video/assets/img/ewallet.svg
+video/assets/img/virtual_account.svg
+
+# HyperFrames, Node, and Python caches
+video/.hyperframes/
+video/node_modules/
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
