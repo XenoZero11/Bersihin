@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="assets/gsap.min.js"></script>
+<script src="assets/CustomEase.min.js"></script>
+<style>
+  @font-face { font-family: "PJS"; src: url("assets/fonts/PlusJakartaSans-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "PJS"; src: url("assets/fonts/PlusJakartaSans-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "PJS"; src: url("assets/fonts/PlusJakartaSans-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "PJS"; src: url("assets/fonts/PlusJakartaSans-ExtraBold.ttf"); font-weight: 800; }
+  @font-face { font-family: "IS"; src: url("assets/fonts/InstrumentSerif-Italic.ttf"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "IS"; src: url("assets/fonts/InstrumentSerif-Regular.ttf"); font-weight: 400; font-style: normal; }
+
+  :root {
+    --light: #F4F7F6;
+    --dark: #052E2E;
+    --teal: #0D8A8A;
+    --brand-green: #2E7D32;
+    --brand-green-lt: #E8F5E9;
+    --mint: #E6F4F2;
+    --mint-bright: #5EEAD4;
+    --ink: #0B1F1F;
+    --ink-soft: #4B6363;
+    --coral: #FB7185;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--dark); }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "PJS", sans-serif; color: var(--ink); }
+
+  /* ---------- Atmospheric Canvases ---------- */
+  .scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 48%; will-change: transform; }
+  .abs { position: absolute; }
+
+  .canvas-light {
+    background-color: var(--light);
+    background-image:
+      radial-gradient(rgba(13, 138, 138, 0.15) 1.4px, transparent 1.4px),
+      linear-gradient(to right, rgba(13, 138, 138, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(13, 138, 138, 0.055) 1px, transparent 1px);
+    background-size: 64px 64px, 64px 64px, 64px 64px;
+    background-position: -0.7px -0.7px, 0 0, 0 0;
+  }
+  .canvas-dark {
+    background-color: var(--dark);
+    background-image:
+      radial-gradient(ellipse 90% 75% at 50% 35%, rgba(13, 110, 110, 0.28) 0%, rgba(5, 46, 46, 0) 70%),
+      radial-gradient(rgba(94, 234, 212, 0.16) 1.3px, transparent 1.3px),
+      linear-gradient(to right, rgba(94, 234, 212, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(94, 234, 212, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 64px 64px, 64px 64px, 64px 64px;
+    background-position: 0 0, -0.6px -0.6px, 0 0, 0 0;
+    color: #F0FDFA;
+  }
+
+  .blob { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; }
+  .blob-l1 { width: 920px; height: 920px; left: -180px; top: -240px; background: radial-gradient(circle, rgba(13, 138, 138, 0.11) 0%, rgba(13, 138, 138, 0) 68%); }
+  .blob-l2 { width: 860px; height: 860px; right: -160px; bottom: -260px; background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, rgba(56, 189, 248, 0) 68%); }
+  .blob-d1 { width: 1040px; height: 1040px; left: -240px; top: -260px; background: radial-gradient(circle, rgba(20, 184, 166, 0.22) 0%, rgba(20, 184, 166, 0) 65%); }
+  .blob-d2 { width: 920px; height: 920px; right: -180px; bottom: -260px; background: radial-gradient(circle, rgba(13, 138, 138, 0.18) 0%, rgba(13, 138, 138, 0) 65%); }
+
+  #grain {
+    position: absolute; inset: 0; z-index: 95; pointer-events: none; opacity: 0.030;
+    background-image: url("assets/img/grain.png");
+    background-size: 256px 256px; background-repeat: repeat;
+  }
+
+  /* Typography & Masks */
+  .serif { font-family: "IS", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; padding-right: 0.09em; }
+  .mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.06em 0.1em 0.16em 0.02em; margin: -0.06em -0.08em -0.16em -0.02em; }
+  .mi { display: inline-block; will-change: transform; }
+  .teal { color: var(--teal); }
+  .mint-b { color: var(--mint-bright); }
+
+  /* Section Header System */
+  .sec-tag {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 9px 22px; border-radius: 999px;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .sec-tag.lt { background: rgba(13, 138, 138, 0.10); color: var(--teal); border: 1px solid rgba(13, 138, 138, 0.18); }
+  .sec-tag.dk { background: rgba(94, 234, 212, 0.12); color: var(--mint-bright); border: 1px solid rgba(94, 234, 212, 0.24); }
+  .sec-tag i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+  .sec-h2 { font-size: 68px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.06; margin-top: 16px; }
+  .sec-h2 .serif { font-size: 78px; font-weight: 400; }
+
+  /* Editorial Cards */
+  .ecard {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid rgba(5, 46, 46, 0.08);
+    border-radius: 28px;
+    box-shadow: 0 4px 12px rgba(5, 46, 46, 0.04), 0 22px 48px -10px rgba(5, 46, 46, 0.10);
+  }
+  .dcard {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1.5px solid rgba(94, 234, 212, 0.16);
+    border-radius: 28px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Realistic layered elevation shadow for logo */
+  .logo-sq {
+    background: #FFFFFF; border: 1px solid rgba(5, 46, 46, 0.07);
+    box-shadow: 0 1px 2px rgba(5,46,46,0.05), 0 10px 24px rgba(5,46,46,0.08), 0 26px 52px -8px rgba(5,46,46,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none;
+  }
+
+  /* Luminous Light Beam Transition */
+  .beam-layer { z-index: 75; pointer-events: none; }
+  .beam-bar { position: absolute; top: -40px; left: 0; width: 180px; height: 1160px; will-change: transform; }
+  .beam-wake { position: absolute; left: 0; top: 0; width: 170px; height: 100%; background: linear-gradient(90deg, rgba(13,138,138,0) 0%, rgba(94,234,212,0.28) 68%, rgba(255,255,255,0.92) 96%, rgba(255,255,255,0) 100%); }
+  .beam-core { position: absolute; right: 6px; top: 0; width: 5px; height: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, #FFFFFF 20%, #FFFFFF 80%, rgba(255,255,255,0.2) 100%); box-shadow: 0 0 28px 6px rgba(94,234,212,0.7); }
+
+  /* ===================== SCENE 1: PROBLEM & MARKET GAP (0 - 18.60s) ===================== */
+  #s1 { z-index: 10; }
+  #s1-chat {
+    position: absolute; left: 450px; top: 180px; width: 1020px; padding: 34px 44px 42px;
+  }
+  .chat-hd { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; margin-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+  .chat-av { width: 54px; height: 54px; border-radius: 50%; background: rgba(94,234,212,0.14); border: 1px solid rgba(94,234,212,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: var(--mint-bright); }
+  .chat-body { position: relative; height: 370px; }
+  .msg { position: absolute; max-width: 780px; padding: 24px 32px; border-radius: 26px; font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+  .msg .meta { display: block; font-size: 16px; font-weight: 500; margin-top: 8px; opacity: 0.65; }
+  .msg.user { right: 0; background: linear-gradient(135deg, #0F9D9D 0%, #0A7676 100%); color: #FFFFFF; border-bottom-right-radius: 8px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 18px 40px rgba(0,0,0,0.28); }
+  .msg.user .meta { text-align: right; }
+  .msg.cs { left: 0; background: rgba(255,255,255,0.10); color: #F0FDFA; border-bottom-left-radius: 8px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+  #typing { position: absolute; left: 0; top: 185px; padding: 24px 30px; border-radius: 26px; border-bottom-left-radius: 8px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; gap: 11px; }
+  #typing span { width: 12px; height: 12px; border-radius: 50%; background: var(--mint-bright); display: block; }
+
+  /* Scene 1 Phase B: 3 Editorial Persona Cards */
+  #s1-personas { position: absolute; left: 120px; top: 76px; width: 1680px; }
+  .per-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 46px; }
+  .per-card { padding: 36px 34px 38px; display: flex; flex-direction: column; align-items: flex-start; }
+  .per-art { width: 100%; height: 220px; border-radius: 20px; background: rgba(94, 234, 212, 0.05); border: 1px solid rgba(94, 234, 212, 0.14); display: flex; align-items: center; justify-content: center; margin-bottom: 26px; }
+  .per-card h3 { font-size: 36px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.025em; }
+  .per-card p { font-size: 24px; font-weight: 500; color: rgba(240, 253, 250, 0.72); margin-top: 10px; line-height: 1.4; }
+
+  /* Scene 1 Phase C: Market Gap Line Chart + 3 Mini Problem Metaphor Cards */
+  #s1-gap { position: absolute; left: 120px; top: 76px; width: 1680px; }
+  .gap-layout { display: flex; gap: 34px; margin-top: 34px; align-items: stretch; }
+  .chart-card { width: 1070px; padding: 34px 38px 30px; position: relative; }
+  .chart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .chart-title { font-size: 26px; font-weight: 700; color: #F0FDFA; letter-spacing: -0.02em; }
+  .chart-leg { display: flex; gap: 24px; font-size: 18px; font-weight: 600; color: rgba(240,253,250,0.8); }
+  .chart-leg span { display: inline-flex; align-items: center; gap: 10px; }
+  .chart-leg i.solid { width: 26px; height: 4px; border-radius: 4px; background: var(--mint-bright); display: inline-block; }
+  .chart-leg i.dash { width: 26px; height: 0; border-top: 3px dashed rgba(240,253,250,0.5); display: inline-block; }
+  .mini-stack { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+  .mini-prob { padding: 24px 26px; display: flex; align-items: center; gap: 22px; flex: 1; }
+  .mini-prob .art { width: 88px; height: 88px; border-radius: 22px; background: rgba(94,234,212,0.08); border: 1px solid rgba(94,234,212,0.2); display: flex; align-items: center; justify-content: center; flex: none; }
+  .mini-prob h4 { font-size: 28px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; }
+  .mini-prob p { font-size: 21px; font-weight: 500; color: rgba(240,253,250,0.72); margin-top: 4px; line-height: 1.32; }
+
+  /* ===================== SCENE 2: SOLUSI & EKOSISTEM (18.15 - 29.05s) ===================== */
+  #s2 { z-index: 20; }
+  #s2-head { position: absolute; left: 120px; top: 68px; width: 1680px; display: flex; align-items: center; justify-content: space-between; }
+  .s2-brand-bar { display: flex; align-items: center; gap: 22px; }
+  .s2-wm { font-size: 62px; font-weight: 800; letter-spacing: -0.045em; color: var(--dark); }
+
+  #eco-stage { position: absolute; left: 110px; top: 265px; width: 1700px; height: 610px; }
+  .eco-col-l { position: absolute; left: 0; top: 18px; width: 470px; display: flex; flex-direction: column; gap: 24px; }
+  .eco-seg { padding: 22px 26px; display: flex; align-items: center; gap: 20px; }
+  .eco-seg .art { width: 84px; height: 84px; border-radius: 22px; background: var(--mint); border: 1px solid rgba(13,138,138,0.16); display: flex; align-items: center; justify-content: center; flex: none; }
+  .eco-seg h4 { font-size: 28px; font-weight: 800; color: var(--dark); letter-spacing: -0.02em; }
+  .eco-seg p { font-size: 20px; font-weight: 500; color: var(--ink-soft); margin-top: 4px; }
+
+  #eco-hub {
+    position: absolute; left: 615px; top: 36px; width: 460px; height: 520px;
+    padding: 36px 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: #FFFFFF; border: 2px solid var(--teal); border-radius: 34px;
+    box-shadow: 0 8px 24px rgba(13,138,138,0.10), 0 32px 64px -12px rgba(5,46,46,0.16);
+  }
+  #eco-hub h3 { font-size: 36px; font-weight: 800; color: var(--dark); letter-spacing: -0.03em; margin-top: 22px; }
+  #eco-hub p { font-size: 21px; font-weight: 500; color: var(--ink-soft); margin-top: 8px; line-height: 1.4; }
+  .hub-pills { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+  .hub-pills span { padding: 8px 16px; border-radius: 999px; background: var(--mint); color: var(--teal); font-size: 17px; font-weight: 700; }
+
+  #eco-right {
+    position: absolute; right: 0; top: 68px; width: 470px; height: 456px;
+    padding: 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  #eco-right h3 { font-size: 34px; font-weight: 800; color: var(--dark); letter-spacing: -0.025em; margin-top: 20px; }
+  #eco-right p { font-size: 21px; font-weight: 500; color: var(--ink-soft); margin-top: 8px; line-height: 1.4; }
+  #eco-lines { position: absolute; inset: 0; pointer-events: none; }
+  #s2-portal { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; background: var(--light); z-index: 15; pointer-events: none; }
+
+  /* ===================== SCENE 3: PRODUK & 5-STEP JOURNEY STEPPER (28.60 - 48.25s) ===================== */
+  #s3 { z-index: 30; }
+  #s3-top {
+    position: absolute; left: 100px; top: 44px; width: 1720px; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  }
+  #stepper {
+    flex: 1; display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88); border: 1.5px solid rgba(5, 46, 46, 0.09);
+    box-shadow: 0 8px 28px rgba(5, 46, 46, 0.07); position: relative;
+  }
+  .st-track-bg { position: absolute; left: 80px; right: 80px; top: 50%; height: 3px; background: rgba(13, 138, 138, 0.14); z-index: 0; }
+  #st-track-fill { position: absolute; left: 80px; right: 80px; top: 50%; height: 3px; background: var(--teal); transform-origin: left center; z-index: 1; }
+  .st-node {
+    position: relative; z-index: 2; display: flex; align-items: center; gap: 11px;
+    padding: 8px 18px 8px 10px; border-radius: 999px; background: #FFFFFF;
+    border: 1.5px solid rgba(5, 46, 46, 0.10);
+  }
+  .st-node .num {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--mint); color: var(--teal);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex: none;
+  }
+  .st-node span { font-size: 19px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .st-node-act {
+    position: absolute; inset: -1.5px; border-radius: 999px; background: var(--dark);
+    display: flex; align-items: center; gap: 11px; padding: 8px 18px 8px 10px;
+    box-shadow: 0 8px 22px rgba(5, 46, 46, 0.22);
+  }
+  .st-node-act .num { background: var(--teal); color: #FFFFFF; }
+  .st-node-act span { color: #FFFFFF; }
+
+  /* Centered 3D Phone scaled cleanly below Stepper and above Subtitle Pill */
+  #phone-rig { position: absolute; left: 0; top: 120px; width: 1920px; height: 820px; perspective: 2200px; transform-origin: 50% 48%; }
+  #phone-shadow { position: absolute; left: 735px; top: 765px; width: 450px; height: 42px; border-radius: 50%; background: radial-gradient(ellipse, rgba(5,46,46,0.22) 0%, rgba(5,46,46,0) 70%); }
+  #phone-scale-box { position: absolute; left: 744px; top: -46px; width: 432px; height: 908px; transform: scale(0.845); transform-origin: 50% 50%; }
+  #phone { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  #phone-float { position: absolute; inset: 0; }
+  .phone-frame {
+    position: absolute; inset: 0; border-radius: 58px;
+    background: linear-gradient(155deg, #273737 0%, #0A1717 52%, #142424 100%);
+    box-shadow: 0 2px 6px rgba(5,46,46,0.18), 0 24px 48px rgba(5,46,46,0.18), 0 56px 100px -12px rgba(5,46,46,0.26), inset 0 0 0 2px rgba(255,255,255,0.14), inset 0 0 0 5px #071010;
+  }
+  .hw-btn { position: absolute; background: #1A2828; border-radius: 3px; }
+  .hw-l1 { left: -4px; top: 180px; width: 4px; height: 50px; }
+  .hw-l2 { left: -4px; top: 248px; width: 4px; height: 50px; }
+  .hw-r1 { right: -4px; top: 220px; width: 4px; height: 82px; }
+  .screen { position: absolute; left: 14px; top: 14px; width: 404px; height: 880px; border-radius: 46px; overflow: hidden; background: #FFFFFF; }
+  /* Dedicated 48px Safe-Area Status Bar (Dynamic Island NEVER covers titles!) */
+  .status-bar { position: absolute; left: 0; top: 0; width: 404px; height: 48px; z-index: 12; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 14px; font-weight: 700; color: #111827; }
+  .island { position: absolute; left: 50%; top: 11px; width: 92px; height: 24px; margin-left: -46px; border-radius: 999px; background: #071010; z-index: 14; }
+  .sb-icons { display: flex; align-items: center; gap: 6px; }
+  .screen-sheen { position: absolute; inset: 0; z-index: 15; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.01) 30%, rgba(255,255,255,0) 46%); }
+
+  #app-vp { position: absolute; left: 0; top: 48px; width: 404px; height: 832px; overflow: hidden; background: #FAFAFA; }
+  .app-scr { position: absolute; left: 0; top: 0; width: 404px; height: 832px; overflow: hidden; background: #FAFAFA; }
+  #home-scroll { position: absolute; left: 0; top: 0; width: 404px; }
+  .m3-appbar { height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 1px solid #F1F5F9; font-size: 18px; font-weight: 700; color: #111827; }
+  .m3-sec { padding: 18px 18px 14px; background: #FAFAFA; }
+  .m3-h { font-size: 21px; font-weight: 800; color: #111827; letter-spacing: -0.025em; }
+  .m3-p { font-size: 13.5px; font-weight: 500; color: #6B7280; margin-top: 4px; }
+  .place-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .place-card { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #E5E7EB; }
+  .place-card .pic { width: 44px; height: 44px; border-radius: 12px; background: #F3F4F6; display: flex; align-items: center; justify-content: center; flex: none; }
+  .place-card .pt { font-size: 16px; font-weight: 700; color: #111827; }
+  .place-card .ps { font-size: 12.5px; font-weight: 500; color: #6B7280; margin-top: 1px; }
+  .place-card .pr { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--brand-green); }
+  .place-card-sel { position: absolute; inset: -1.5px; border-radius: 16px; border: 2px solid var(--brand-green); background: rgba(46,125,50,0.06); pointer-events: none; }
+  .real-shot-wrap { position: relative; width: 404px; height: 832px; overflow: hidden; background: #FAFAFA; }
+  .real-shot-wrap img { position: absolute; left: 0; top: -32px; width: 404px; height: 898px; display: block; }
+  .ui-hl { position: absolute; border: 3px solid var(--teal); border-radius: 12px; background: rgba(13,138,138,0.08); box-shadow: 0 0 0 5px rgba(13,138,138,0.14); pointer-events: none; }
+  .ui-card-hl { position: absolute; border: 2.5px solid var(--brand-green); border-radius: 16px; background: rgba(46,125,50,0.06); pointer-events: none; }
+  .ui-radio { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2.5px solid var(--brand-green); background: #FFFFFF; pointer-events: none; }
+  .ui-radio i { position: absolute; left: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand-green); }
+
+  /* Reused v3 Material 3 HTML/CSS App Screens */
+  .m3-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .m3-chip-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-radius: 14px; background: var(--brand-green-lt); border: 1px solid #C8E6C9; font-size: 12px; font-weight: 700; color: #1B5E20; }
+  .m3-chip-sum .sum-price { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; font-weight: 800; }
+  .m3-label { font-size: 14px; font-weight: 700; color: #374151; }
+  .cal-row { display: flex; gap: 8px; }
+  .cal-day { flex: 1; text-align: center; padding: 11px 4px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #E5E7EB; }
+  .cal-day span { display: block; font-size: 11px; font-weight: 600; color: #6B7280; }
+  .cal-day b { display: block; font-size: 18px; font-weight: 800; color: #111827; margin-top: 2px; }
+  .cal-day.act { background: var(--brand-green); border-color: var(--brand-green); }
+  .cal-day.act span, .cal-day.act b { color: #FFFFFF; }
+  .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .t-slot { position: relative; text-align: center; padding: 13px 6px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #E5E7EB; font-size: 15px; font-weight: 700; color: #1F2937; }
+  .t-slot .on { position: absolute; inset: -1.5px; border-radius: 12px; background: var(--brand-green); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(46,125,50,0.28); }
+  .m3-info-card { padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px; }
+  .m3-info-card .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--brand-green-lt); display: flex; align-items: center; justify-content: center; flex: none; }
+  .m3-cta { margin-top: auto; padding: 15px; border-radius: 14px; background: var(--brand-green); color: #FFFFFF; text-align: center; font-size: 15.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(46,125,50,0.26); }
+  .pay-summary { padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5E7EB; }
+  .pay-row { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; font-weight: 600; color: #4B5563; margin-bottom: 8px; }
+  .pay-row.disc { color: var(--brand-green); }
+  .pay-row.tot { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #E5E7EB; font-size: 17px; font-weight: 800; color: #111827; }
+  .pay-opt { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #E5E7EB; }
+  .pay-opt .pic { width: 44px; height: 44px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: center; flex: none; }
+  .pay-opt .pic img { width: 26px; height: 26px; display: block; }
+  .pay-opt .pt { font-size: 15.5px; font-weight: 700; color: #111827; }
+  .pay-opt .ps { font-size: 12px; font-weight: 500; color: #6B7280; margin-top: 1px; }
+  .pay-opt .rad { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #CBD5E1; position: relative; }
+  .pay-opt .sel-ring { position: absolute; inset: -1.5px; border-radius: 16px; border: 2px solid var(--brand-green); background: rgba(46,125,50,0.05); pointer-events: none; }
+  .pay-opt .rad-dot { position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-green); }
+  #pay-ok { position: absolute; inset: 0; z-index: 8; background: rgba(255,255,255,0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+  #pay-ok-ic { width: 92px; height: 92px; border-radius: 50%; background: var(--brand-green); display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 36px rgba(46,125,50,0.30); margin-bottom: 22px; }
+  #pay-ok h3 { font-size: 23px; font-weight: 800; color: #111827; }
+  #pay-ok p { font-size: 14.5px; font-weight: 500; color: #6B7280; margin-top: 8px; line-height: 1.45; }
+  #pay-ok .badge { margin-top: 18px; padding: 10px 20px; border-radius: 999px; background: var(--brand-green-lt); color: #1B5E20; font-size: 14px; font-weight: 700; }
+  .track-hero { border-radius: 22px; padding: 18px; color: #FFFFFF; background: linear-gradient(135deg, #0D6E6E 0%, #0A4F55 100%); box-shadow: 0 14px 28px rgba(10,79,85,0.24); }
+  .track-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .track-pill .pdot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+  .track-eta-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+  .track-eta-row h4 { font-size: 19px; font-weight: 800; }
+  .track-eta-row span { font-size: 20px; font-weight: 800; color: var(--mint-bright); }
+  .mini-map { position: relative; height: 170px; border-radius: 16px; margin-top: 14px; overflow: hidden; background: #EBF5F3; border: 1px solid rgba(255,255,255,0.2); }
+  .cleaner-card { display: flex; align-items: center; gap: 14px; padding: 15px 16px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5E7EB; }
+  .cl-av { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0D8A8A, #2E7D32); color: #fff; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-card { padding: 16px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E5E7EB; }
+  .step-bar { height: 8px; border-radius: 999px; background: #E5E7EB; overflow: hidden; margin: 12px 0; }
+  .step-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--brand-green), #10B981); border-radius: 999px; transform-origin: left center; }
+  .step-lbls { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #6B7280; }
+  .step-lbls .act { color: var(--brand-green); }
+  .m3-nav { position: absolute; left: 0; bottom: 0; width: 404px; height: 60px; background: #FFFFFF; border-top: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: space-around; font-size: 11px; font-weight: 700; color: #6B7280; }
+  .m3-nav .ni { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .m3-nav .ni.act { color: var(--brand-green); }
+  .touch { position: absolute; left: 0; top: 0; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 18; pointer-events: none; }
+  .touch .dot { position: absolute; inset: 0; border-radius: 50%; background: rgba(5,46,46,0.25); border: 3px solid rgba(255,255,255,0.96); }
+  .touch .rip { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--teal); }
+
+  /* Scene 3 Side Glass Callouts + Rating Card */
+  .gcall {
+    position: absolute; z-index: 22; padding: 22px 28px 22px 22px; border-radius: 26px;
+    background: rgba(255,255,255,0.90); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(5,46,46,0.08);
+    box-shadow: 0 4px 12px rgba(5,46,46,0.05), 0 24px 52px -8px rgba(5,46,46,0.14);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .gcall .ic { width: 64px; height: 64px; border-radius: 18px; background: var(--mint); display: flex; align-items: center; justify-content: center; flex: none; }
+  .gcall .k { font-size: 16px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); }
+  .gcall .t { font-size: 28px; font-weight: 800; color: var(--dark); letter-spacing: -0.025em; margin-top: 2px; white-space: nowrap; }
+  .gcall .s { font-size: 20px; font-weight: 500; color: var(--ink-soft); margin-top: 3px; white-space: nowrap; }
+
+  #float-rate {
+    position: absolute; left: 1235px; top: 380px; width: 410px; z-index: 22; padding: 26px 28px;
+    border-radius: 26px; background: rgba(255,255,255,0.92); border: 1.5px solid rgba(5,46,46,0.09);
+    box-shadow: 0 24px 52px -8px rgba(5,46,46,0.16);
+  }
+  #s3-morph { position: absolute; left: 744px; top: 150px; width: 432px; height: 760px; border-radius: 56px; background: var(--light); z-index: 40; pointer-events: none; }
+
+  /* ===================== SCENE 4: 2x2 COMPETITIVE MATRIX & MAGELANG CLUSTER (48.00 - 62.65s) ===================== */
+  #s4 { z-index: 40; }
+  #s4-head { position: absolute; left: 120px; top: 62px; width: 1680px; }
+  #s4-grid { position: absolute; left: 120px; top: 214px; width: 1680px; height: 678px; display: flex; gap: 34px; }
+  #matrix-card { width: 1030px; height: 678px; padding: 34px 40px; position: relative; }
+  #cluster-card { flex: 1; height: 678px; padding: 32px 34px; position: relative; display: flex; flex-direction: column; }
+
+  .mx-stage { position: relative; width: 950px; height: 610px; }
+  .mx-axis-y { position: absolute; left: 50%; top: 44px; bottom: 44px; width: 2px; background: rgba(5,46,46,0.18); transform-origin: bottom center; }
+  .mx-axis-x { position: absolute; left: 32px; right: 32px; top: 50%; height: 2px; background: rgba(5,46,46,0.18); transform-origin: left center; }
+  .mx-lbl { position: absolute; font-size: 18px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); background: rgba(255,255,255,0.92); padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(5,46,46,0.08); white-space: nowrap; }
+  .mx-sweet { position: absolute; left: 50%; top: 44px; width: 444px; height: 262px; background: linear-gradient(135deg, rgba(13,138,138,0.11), rgba(94,234,212,0.16)); border-top-right-radius: 22px; border: 1.5px dashed rgba(13,138,138,0.38); }
+  .mx-plot { position: absolute; display: flex; align-items: center; gap: 16px; padding: 16px 22px; border-radius: 22px; background: #FFFFFF; border: 1.5px solid rgba(5,46,46,0.10); box-shadow: 0 12px 28px rgba(5,46,46,0.08); }
+  .mx-plot .art { width: 62px; height: 62px; border-radius: 16px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; flex: none; }
+  .mx-plot h4 { font-size: 22px; font-weight: 800; color: var(--dark); white-space: nowrap; }
+  .mx-plot p { font-size: 17px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; }
+  #mx-bersihin {
+    position: absolute; left: 552px; top: 108px; display: flex; align-items: center; gap: 18px;
+    padding: 18px 28px 18px 18px; border-radius: 26px; background: #FFFFFF; border: 2px solid var(--teal);
+    box-shadow: 0 18px 42px rgba(13,138,138,0.22);
+  }
+  #mx-pulse { position: absolute; left: 552px; top: 108px; width: 342px; height: 104px; border-radius: 26px; border: 2.5px solid var(--teal); pointer-events: none; }
+
+  /* Magelang Cluster Map */
+  .cl-map-box { flex: 1; position: relative; border-radius: 22px; background: #E9F4F2; border: 1px solid rgba(13,138,138,0.16); overflow: hidden; margin-top: 18px; }
+  .cl-pin {
+    position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid var(--teal); box-shadow: 0 10px 24px rgba(5,46,46,0.14);
+    font-size: 18px; font-weight: 800; color: var(--dark); white-space: nowrap;
+  }
+
+  /* ===================== SCENE 5: REVENUE FLOW DIAGRAM (62.20 - 78.25s, DEEP TEAL) ===================== */
+  #s5 { z-index: 50; }
+  #s5-head { position: absolute; left: 120px; top: 64px; width: 1680px; }
+  #rev-stage { position: absolute; left: 120px; top: 235px; width: 1680px; height: 645px; }
+  #rev-src {
+    position: absolute; left: 0; top: 170px; width: 360px; height: 300px;
+    padding: 34px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: rgba(94,234,212,0.10); border: 2px solid var(--mint-bright); border-radius: 32px;
+    box-shadow: 0 24px 56px rgba(0,0,0,0.34);
+  }
+  #rev-src h3 { font-size: 32px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.025em; margin-top: 18px; }
+  #rev-src p { font-size: 19px; font-weight: 500; color: rgba(240,253,250,0.75); margin-top: 6px; }
+  #rev-lines { position: absolute; left: 360px; top: 0; width: 180px; height: 645px; pointer-events: none; }
+  .rev-list { position: absolute; left: 540px; top: 12px; width: 1140px; display: flex; flex-direction: column; gap: 26px; }
+  .rev-pillar {
+    height: 192px; padding: 26px 36px; display: flex; align-items: center; gap: 30px;
+  }
+  .rev-pillar .art { width: 118px; height: 118px; border-radius: 26px; background: rgba(94,234,212,0.09); border: 1.5px solid rgba(94,234,212,0.24); display: flex; align-items: center; justify-content: center; flex: none; }
+  .rev-pillar .badge { display: inline-block; padding: 5px 14px; border-radius: 999px; background: rgba(94,234,212,0.14); color: var(--mint-bright); font-size: 16px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .rev-pillar h3 { font-size: 36px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.025em; }
+  .rev-pillar p { font-size: 23px; font-weight: 500; color: rgba(240,253,250,0.76); margin-top: 6px; line-height: 1.35; }
+
+  /* ===================== SCENE 6: ROADMAP -> MINIMALIST CLOSING (77.95 - 90.00s) ===================== */
+  #s6 { z-index: 60; }
+  #s6-road { position: absolute; inset: 0; }
+  #s6-head { position: absolute; left: 120px; top: 68px; width: 1680px; }
+  #road-stage { position: absolute; left: 120px; top: 235px; width: 1680px; height: 655px; }
+  .rm-card {
+    position: absolute; width: 470px; padding: 28px 30px;
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .rm-top { display: flex; align-items: center; gap: 18px; width: 100%; margin-bottom: 14px; }
+  .rm-art { width: 88px; height: 88px; border-radius: 22px; background: var(--mint); border: 1px solid rgba(13,138,138,0.16); display: flex; align-items: center; justify-content: center; flex: none; }
+  .rm-phase { font-size: 16px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+  .rm-card h3 { font-size: 30px; font-weight: 800; color: var(--dark); letter-spacing: -0.025em; margin-top: 3px; line-height: 1.12; }
+  .rm-card p { font-size: 21px; font-weight: 500; color: var(--ink-soft); line-height: 1.38; }
+
+  /* Minimalist Pitch Closing (last 4.1s — NO ad CTA button, NO extra subtitle below!) */
+  #s6-close { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 64px; }
+  #s6-lockup { display: flex; align-items: center; gap: 46px; }
+  #s6-wm { font-size: 164px; font-weight: 800; letter-spacing: -0.048em; line-height: 0.96; color: var(--dark); }
+  #s6-rule-wrap { margin: 38px 0 32px; width: 620px; height: 4px; display: flex; justify-content: center; }
+  #s6-tag { font-size: 108px; font-weight: 800; letter-spacing: -0.042em; line-height: 1.06; color: var(--dark); }
+  #s6-tag .serif { font-size: 126px; color: var(--teal); font-weight: 400; }
+
+  /* ===================== FROSTED GLASS SUBTITLE PILL (ZERO OVERLAP) ===================== */
+  #sub-layer { position: absolute; inset: 0; z-index: 90; pointer-events: none; }
+  .sub-slot { position: absolute; left: 0; bottom: 38px; width: 1920px; display: flex; justify-content: center; align-items: center; }
+  .sub-pill {
+    max-width: 1580px; padding: 14px 36px; border-radius: 999px;
+    background: rgba(10, 25, 25, 0.80);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 32px rgba(4, 18, 18, 0.28);
+    color: #FFFFFF; font-size: 29px; font-weight: 700;
+    letter-spacing: -0.012em; line-height: 1.3; text-align: center; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="105" data-width="1920" data-height="1080" data-fps="30">
+
+  <!-- ===================== SCENE 1: PROBLEM STATEMENT & MARKET GAP (0 - 21.45s) ===================== -->
+  <div id="s1" class="scene clip canvas-dark" data-start="0" data-duration="21.45" data-track-index="0">
+    <div class="blob blob-d1" id="b1a"></div><div class="blob blob-d2" id="b1b"></div>
+    <div id="s1-cam" class="cam">
+      <!-- Phase 1A: 2-Bubble Chat Opener (0 - 3.9s) -->
+      <div id="s1-chat" class="dcard">
+        <div class="chat-hd">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div class="chat-av">JK</div>
+            <div>
+              <div style="font-size:25px; font-weight:700; color:#F0FDFA;">Jasa Kebersihan Konvensional</div>
+              <div style="font-size:17px; color:rgba(240,253,250,0.6); margin-top:2px;">● Aktif di chat</div>
+            </div>
+          </div>
+          <div style="font-size:17px; font-weight:600; color:rgba(240,253,250,0.45); letter-spacing:0.08em;">HARI INI</div>
+        </div>
+        <div class="chat-body">
+          <div class="msg user" id="m1" style="top:0;">Kak, bisa bersihin kamar kos? Lagi padat banget minggu ini.<span class="meta">19:12 ✓✓</span></div>
+          <div id="typing"><span id="td1"></span><span id="td2"></span><span id="td3"></span></div>
+          <div class="msg cs" id="m2" style="top:172px;">Maaf kak, minimal paket rumah. Kalau kos belum ada tarif pastinya.<span class="meta">19:14</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 1B: 01 / MASALAH + 3 Editorial Duotone Persona Cards (3.9 - 8.0s) -->
+      <div id="s1-personas">
+        <div class="sec-tag dk" id="s1-tag1"><i></i>01 / MASALAH</div>
+        <div class="sec-h2" id="s1-h1" style="color:#F0FDFA;">
+          <span class="mask"><span class="mi">Kesibukan Tinggi,&nbsp;</span></span><span class="mask"><span class="mi serif mint-b">Hunian Terbengkalai</span></span>
+        </div>
+        <div class="per-grid">
+          <!-- Persona 1: Mahasiswa (Editorial Duotone Line-Art: half-body figure + laptop + stacked books) -->
+          <div class="dcard per-card" id="pc1">
+            <div class="per-art">
+              <svg class="art-flt" width="180" height="150" viewBox="0 0 180 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Desk surface -->
+                <line x1="16" y1="126" x2="164" y2="126" stroke="#5EEAD4" stroke-width="2.2" opacity="0.5"/>
+                <!-- Stack of textbooks on right -->
+                <rect x="118" y="108" width="38" height="18" rx="3" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <rect x="122" y="92" width="32" height="16" rx="3" fill="rgba(94,234,212,0.10)" stroke="#FFFFFF" stroke-width="2.2"/>
+                <rect x="126" y="78" width="26" height="14" rx="3" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <!-- Minimalist half-body student figure -->
+                <circle cx="62" cy="44" r="14" fill="rgba(94,234,212,0.16)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <path d="M34 98 C34 74, 46 66, 62 66 C78 66, 88 74, 90 92" fill="rgba(94,234,212,0.12)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <!-- Open Laptop -->
+                <path d="M52 126 L62 94 L108 94 L98 126 Z" fill="rgba(94,234,212,0.20)" stroke="#5EEAD4" stroke-width="2.4"/>
+                <line x1="40" y1="126" x2="108" y2="126" stroke="#FFFFFF" stroke-width="2.4"/>
+                <!-- Study deadline lines / floating spark -->
+                <circle cx="104" cy="46" r="12" fill="rgba(94,234,212,0.12)" stroke="#5EEAD4" stroke-width="2"/>
+                <path d="M104 40 V46 L109 49" stroke="#FFFFFF" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3>Mahasiswa</h3>
+            <p>Jadwal kuliah, tugas, dan organisasi menyita waktu istirahat.</p>
+          </div>
+
+          <!-- Persona 2: Anak Kos (Architectural cross-section of 3x3 room: bed, desk, busy clock) -->
+          <div class="dcard per-card" id="pc2">
+            <div class="per-art">
+              <svg class="art-flt" width="180" height="150" viewBox="0 0 180 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- 3x3 Room Cutaway Frame -->
+                <rect x="20" y="22" width="140" height="106" rx="12" fill="rgba(94,234,212,0.06)" stroke="#5EEAD4" stroke-width="2" stroke-dasharray="6 5"/>
+                <!-- Compact Kos Bed -->
+                <rect x="30" y="96" width="68" height="22" rx="5" fill="rgba(94,234,212,0.18)" stroke="#FFFFFF" stroke-width="2.3"/>
+                <rect x="34" y="85" width="22" height="11" rx="4" fill="rgba(94,234,212,0.24)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <line x1="30" y1="118" x2="30" y2="126" stroke="#FFFFFF" stroke-width="2.3"/>
+                <line x1="98" y1="118" x2="98" y2="126" stroke="#FFFFFF" stroke-width="2.3"/>
+                <!-- Study Desk + Lamp -->
+                <rect x="108" y="84" width="42" height="10" rx="2" fill="rgba(94,234,212,0.16)" stroke="#FFFFFF" stroke-width="2.2"/>
+                <line x1="114" y1="94" x2="114" y2="126" stroke="#FFFFFF" stroke-width="2.2"/>
+                <line x1="144" y1="94" x2="144" y2="126" stroke="#FFFFFF" stroke-width="2.2"/>
+                <path d="M134 84 V68 L124 60" stroke="#5EEAD4" stroke-width="2.2"/>
+                <path d="M118 62 L128 54 L132 62 Z" fill="rgba(94,234,212,0.22)" stroke="#5EEAD4" stroke-width="2"/>
+                <!-- Wall Clock + 3x3 label -->
+                <circle cx="64" cy="48" r="14" fill="rgba(94,234,212,0.14)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <path d="M64 41 V48 L70 51" stroke="#FFFFFF" stroke-width="2.2"/>
+                <text x="116" y="46" fill="#5EEAD4" font-family="PJS" font-size="13" font-weight="800">3×3m</text>
+              </svg>
+            </div>
+            <h3>Anak Kos</h3>
+            <p>Kamar ringkas 3×3m butuh paket cepat, bukan paket rumah besar.</p>
+          </div>
+
+          <!-- Persona 3: Pekerja Muda (Minimalist figure with briefcase, coffee cup & busy calendar) -->
+          <div class="dcard per-card" id="pc3">
+            <div class="per-art">
+              <svg class="art-flt" width="180" height="150" viewBox="0 0 180 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Half-body worker figure -->
+                <circle cx="72" cy="44" r="14" fill="rgba(94,234,212,0.16)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <path d="M44 106 C44 76, 56 66, 72 66 C88 66, 100 76, 100 106" fill="rgba(94,234,212,0.12)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <!-- Briefcase -->
+                <rect x="26" y="94" width="38" height="28" rx="6" fill="rgba(94,234,212,0.20)" stroke="#5EEAD4" stroke-width="2.3"/>
+                <path d="M38 94 V88 C38 86, 40 85, 42 85 H48 C50 85, 52 86, 52 88 V94" stroke="#5EEAD4" stroke-width="2.2"/>
+                <line x1="26" y1="106" x2="64" y2="106" stroke="#FFFFFF" stroke-width="2"/>
+                <!-- Coffee cup -->
+                <path d="M108 98 H128 L125 124 H111 Z" fill="rgba(94,234,212,0.16)" stroke="#FFFFFF" stroke-width="2.2"/>
+                <line x1="106" y1="98" x2="130" y2="98" stroke="#5EEAD4" stroke-width="2.4"/>
+                <!-- Busy schedule card floating top-right -->
+                <rect x="116" y="30" width="44" height="44" rx="8" fill="rgba(94,234,212,0.12)" stroke="#5EEAD4" stroke-width="2.1"/>
+                <line x1="116" y1="43" x2="160" y2="43" stroke="#5EEAD4" stroke-width="2"/>
+                <path d="M124 53 H140 M124 61 H150 M124 68 H136" stroke="#FFFFFF" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3>Pekerja Muda</h3>
+            <p>Pulang kerja sudah lelah, akhir pekan habis untuk pemulihan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 1C: Animated Market Gap Line Chart + 3 Mini Problem Metaphor Cards (8.0 - 18.6s) -->
+      <div id="s1-gap">
+        <div class="sec-tag dk" id="s1-tag2"><i></i>01 / MASALAH &amp; CELAH PASAR</div>
+        <div class="sec-h2" id="s1-h2" style="color:#F0FDFA;">
+          <span class="mask"><span class="mi">Kebutuhan Naik,&nbsp;</span></span><span class="mask"><span class="mi serif mint-b">Layanan Digital Masih Jarang</span></span>
+        </div>
+        <div class="gap-layout">
+          <div class="dcard chart-card" id="gap-card">
+            <div class="chart-top">
+              <div class="chart-title">Tren Celah Pasar · Kota Berkembang (Magelang)</div>
+              <div class="chart-leg">
+                <span><i class="solid"></i>Kebutuhan Hunian Ringkas</span>
+                <span><i class="dash"></i>Jasa Digital Lokal</span>
+              </div>
+            </div>
+            <svg width="994" height="450" viewBox="0 0 994 450" fill="none">
+              <defs>
+                <linearGradient id="gapArea" x1="0" y1="40" x2="0" y2="380" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.03"/>
+                </linearGradient>
+              </defs>
+              <!-- Subtle Chart Gridlines -->
+              <g stroke="rgba(94,234,212,0.12)" stroke-width="1">
+                <line x1="76" y1="60" x2="960" y2="60"/>
+                <line x1="76" y1="140" x2="960" y2="140"/>
+                <line x1="76" y1="220" x2="960" y2="220"/>
+                <line x1="76" y1="300" x2="960" y2="300"/>
+              </g>
+              <!-- Axes -->
+              <line x1="76" y1="40" x2="76" y2="380" stroke="rgba(240,253,250,0.45)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="76" y1="380" x2="960" y2="380" stroke="rgba(240,253,250,0.45)" stroke-width="2" stroke-linecap="round"/>
+              <text x="16" y="190" fill="rgba(240,253,250,0.65)" font-family="PJS" font-size="16" font-weight="700" transform="rotate(-90 16 190)">TINGKAT</text>
+              <text x="360" y="424" fill="rgba(240,253,250,0.65)" font-family="PJS" font-size="17" font-weight="700" letter-spacing="1">PERTUMBUHAN HUNIAN RINGKAS &amp; KAMPUS →</text>
+              <!-- Shaded Market Opportunity Zone -->
+              <path id="gap-fill" d="M100 326 C320 296, 560 175, 924 68 L924 316 C640 322, 340 330, 100 336 Z" fill="url(#gapArea)"/>
+              <!-- Flat dashed supply line -->
+              <path id="gap-supply" d="M100 336 C340 330, 640 322, 924 316" stroke="rgba(240,253,250,0.55)" stroke-width="3.5" stroke-dasharray="12 10" stroke-linecap="round"/>
+              <!-- Rising demand curve -->
+              <path id="gap-demand" d="M100 326 C320 296, 560 175, 924 68" stroke="#5EEAD4" stroke-width="5" stroke-linecap="round" stroke-dasharray="1050" stroke-dashoffset="1050"/>
+              <!-- Endpoint dot + Opportunity Badge -->
+              <circle id="gap-dot" cx="924" cy="68" r="9" fill="#5EEAD4" stroke="#052E2E" stroke-width="3"/>
+              <g id="gap-badge">
+                <line x1="760" y1="126" x2="760" y2="314" stroke="#5EEAD4" stroke-width="2" stroke-dasharray="5 5"/>
+                <rect x="646" y="192" width="228" height="48" rx="24" fill="#0D8A8A" stroke="#5EEAD4" stroke-width="2"/>
+                <text x="760" y="222" text-anchor="middle" fill="#FFFFFF" font-family="PJS" font-size="21" font-weight="800">✦ Peluang Pasar</text>
+              </g>
+            </svg>
+          </div>
+          <!-- 3 Mini Problem Metaphor Cards -->
+          <div class="mini-stack">
+            <div class="dcard mini-prob" id="mp1">
+              <div class="art">
+                <svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="27" cy="27" r="19" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.4"/>
+                  <path d="M27 16 V27 L35 31" stroke="#FFFFFF" stroke-width="2.6"/>
+                  <path d="M10 12 L15 8 M44 12 L39 8" stroke="#5EEAD4" stroke-width="2.4"/>
+                </svg>
+              </div>
+              <div><h4>Minim Waktu</h4><p>Jadwal padat, kamar kos sulit rutin dibersihkan.</p></div>
+            </div>
+            <div class="dcard mini-prob" id="mp2">
+              <div class="art">
+                <svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M27 46 C27 46, 12 31, 12 21 A15 15 0 0 1 42 21 C42 31, 27 46, 27 46 Z" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.4"/>
+                  <circle cx="27" cy="21" r="5" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="3 3"/>
+                </svg>
+              </div>
+              <div><h4>Jasa Masih Jarang</h4><p>Belum ada platform siap tangani hunian ringkas.</p></div>
+            </div>
+            <div class="dcard mini-prob" id="mp3">
+              <div class="art">
+                <svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M44 29 L29 44 A3 3 0 0 1 25 44 L10 29 V12 H27 L44 29 Z" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.4"/>
+                  <circle cx="19" cy="20" r="2.5" fill="#FFFFFF"/>
+                  <path d="M27 24 C27 21, 32 21, 32 24 C32 26, 29 27, 29 29" stroke="#FFFFFF" stroke-width="2.4"/>
+                  <circle cx="29" cy="34" r="1.4" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div><h4>Manual &amp; Harga Buram</h4><p>Chat berbelit, tarif tak jelas, paket tidak pas.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCENE 2: SOLUSI & EKOSISTEM BERSIHIN (20.58 - 32.63s) ===================== -->
+  <div id="s2" class="scene clip canvas-light" data-start="20.58" data-duration="12.05" data-track-index="1">
+    <div class="blob blob-l1" id="b2a"></div><div class="blob blob-l2" id="b2b"></div>
+    <div id="s2-cam" class="cam">
+      <div id="s2-head">
+        <div>
+          <div class="sec-tag lt" id="s2-tag"><i></i>02 / SOLUSI</div>
+          <div class="sec-h2" id="s2-h" style="color:var(--dark); font-size:58px;">
+            <span class="mask"><span class="mi">Menghubungkan Hunian dengan&nbsp;</span></span><span class="mask"><span class="mi serif teal">Layanan Terstandar</span></span>
+          </div>
+        </div>
+        <div class="s2-brand-bar" id="s2-brand">
+          <div class="logo-sq" style="width:96px; height:96px; border-radius:26px;"><img src="assets/img/app_logo_mark.png" style="width:76px; height:76px;" alt="BersihIn" /></div>
+          <div class="s2-wm">Bersih<span class="teal">In</span></div>
+        </div>
+      </div>
+
+      <!-- Animated Ecosystem Bridge Diagram -->
+      <div id="eco-stage">
+        <svg id="eco-lines" viewBox="0 0 1700 610" fill="none">
+          <!-- Left 3 segments -> Center Hub -->
+          <path id="ec-l1" d="M472 86 C545 86, 545 250, 614 250" stroke="#0D8A8A" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>
+          <path id="ec-l2" d="M472 296 L614 296" stroke="#0D8A8A" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>
+          <path id="ec-l3" d="M472 506 C545 506, 545 342, 614 342" stroke="#0D8A8A" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>
+          <!-- Center Hub -> Right Mitra Cleaner -->
+          <path id="ec-r1" d="M1076 296 L1228 296" stroke="#0D8A8A" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M1214 284 L1228 296 L1214 308" stroke="#0D8A8A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Animated flow dots -->
+          <circle id="edot1" cx="472" cy="296" r="7" fill="#0D8A8A"/>
+          <circle id="edot2" cx="1076" cy="296" r="7" fill="#0D8A8A"/>
+        </svg>
+
+        <!-- Left Column: 3 Illustrated User Segment Nodes -->
+        <div class="eco-col-l">
+          <div class="ecard eco-seg" id="es1">
+            <div class="art">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="34" width="40" height="12" rx="4" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+                <rect x="11" y="27" width="14" height="7" rx="3" stroke="#111827" stroke-width="2.2"/>
+                <path d="M30 26 L34 14 H48 L44 26 Z" fill="rgba(13,138,138,0.14)" stroke="#111827" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <div><h4>Mahasiswa &amp; Kos</h4><p>Paket kamar ringkas &amp; cepat</p></div>
+          </div>
+          <div class="ecard eco-seg" id="es2">
+            <div class="art">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="10" y="22" width="24" height="20" rx="5" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+                <path d="M17 22 V17 H27 V22" stroke="#111827" stroke-width="2.2"/>
+                <path d="M38 24 H48 L46 42 H40 Z" fill="rgba(13,138,138,0.14)" stroke="#111827" stroke-width="2.2"/>
+                <line x1="36" y1="24" x2="50" y2="24" stroke="#0D8A8A" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <div><h4>Pekerja Muda</h4><p>Jadwal fleksibel tanpa repot</p></div>
+          </div>
+          <div class="ecard eco-seg" id="es3">
+            <div class="art">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Small house + minimalist couple silhouette -->
+                <path d="M8 26 L28 10 L48 26 V46 H8 Z" fill="rgba(13,138,138,0.14)" stroke="#0D8A8A" stroke-width="2.2"/>
+                <circle cx="22" cy="30" r="4" stroke="#111827" stroke-width="2"/>
+                <circle cx="34" cy="31" r="3.6" stroke="#111827" stroke-width="2"/>
+                <path d="M16 44 C16 38, 28 38, 28 44 M29 44 C29 39, 39 39, 39 44" stroke="#111827" stroke-width="2"/>
+              </svg>
+            </div>
+            <div><h4>Keluarga Muda</h4><p>Rumah bersih &amp; terstandar</p></div>
+          </div>
+        </div>
+
+        <!-- Center Hub: BersihIn App (Duotone Smartphone + Checklist + Price Shield) -->
+        <div id="eco-hub">
+          <svg class="art-flt" width="210" height="190" viewBox="0 0 210 190" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Smartphone Outline -->
+            <rect x="44" y="14" width="96" height="162" rx="20" fill="rgba(13,138,138,0.10)" stroke="#111827" stroke-width="2.6"/>
+            <line x1="78" y1="26" x2="106" y2="26" stroke="#0D8A8A" stroke-width="2.4"/>
+            <!-- Standard Checklist lines inside phone -->
+            <rect x="58" y="46" width="68" height="24" rx="8" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="2"/>
+            <path d="M66 58 L70 62 L77 54" stroke="#0D8A8A" stroke-width="2.4"/>
+            <line x1="84" y1="58" x2="116" y2="58" stroke="#111827" stroke-width="2.2"/>
+            <rect x="58" y="80" width="68" height="24" rx="8" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="2"/>
+            <path d="M66 92 L70 96 L77 88" stroke="#0D8A8A" stroke-width="2.4"/>
+            <line x1="84" y1="92" x2="112" y2="92" stroke="#111827" stroke-width="2.2"/>
+            <rect x="58" y="114" width="68" height="24" rx="8" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2"/>
+            <line x1="72" y1="126" x2="112" y2="126" stroke="#0D8A8A" stroke-width="2.4"/>
+            <!-- Price Transparency Shield overlapping right -->
+            <path d="M154 66 L186 78 V108 C186 130, 171 144, 154 152 C137 144, 122 130, 122 108 V78 Z" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="2.6"/>
+            <path d="M154 74 L178 83 V107 C178 124, 166 136, 154 142 C142 136, 130 124, 130 107 V83 Z" fill="rgba(13,138,138,0.16)"/>
+            <path d="M144 109 L151 116 L165 100" stroke="#0D8A8A" stroke-width="3"/>
+          </svg>
+          <h3>BersihIn App</h3>
+          <p>Pemesanan simpel, SOP standar, dan harga transparan sejak awal.</p>
+          <div class="hub-pills"><span>Tipe Hunian</span><span>Harga Jelas</span><span>Real-Time</span></div>
+        </div>
+
+        <!-- Right Node: Mitra Cleaner Lokal (Duotone Friendly Cleaner Figure + Spray Bottle + Sparkles) -->
+        <div class="ecard" id="eco-right">
+          <svg class="art-flt" width="210" height="190" viewBox="0 0 210 190" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Soft Mint Halo Backdrop -->
+            <circle cx="105" cy="96" r="72" fill="rgba(13,138,138,0.12)"/>
+            <!-- Minimalist Half-Body Cleaner Figure (cap + apron, clean Stripe line-art) -->
+            <path d="M84 52 C84 40, 122 40, 122 52" fill="rgba(13,138,138,0.22)" stroke="#0D8A8A" stroke-width="2.4"/>
+            <line x1="80" y1="52" x2="132" y2="52" stroke="#0D8A8A" stroke-width="2.4"/>
+            <circle cx="103" cy="64" r="15" fill="#FFFFFF" stroke="#111827" stroke-width="2.4"/>
+            <path d="M68 148 C68 108, 82 92, 103 92 C124 92, 138 108, 138 148 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.4"/>
+            <!-- Apron -->
+            <path d="M86 106 H120 L124 148 H82 Z" fill="rgba(13,138,138,0.18)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <!-- Spray Bottle on Right -->
+            <path d="M148 96 H166 L172 146 H144 Z" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="2.4"/>
+            <path d="M153 96 V86 H168 L176 82" stroke="#111827" stroke-width="2.4"/>
+            <path d="M168 86 L172 93" stroke="#0D8A8A" stroke-width="2.2"/>
+            <!-- 4-Point Clean Sparkles -->
+            <path class="spark" d="M48 64 L51 54 L54 64 L64 67 L54 70 L51 80 L48 70 L38 67 Z" fill="rgba(13,138,138,0.24)" stroke="#0D8A8A" stroke-width="2"/>
+            <path class="spark" d="M166 48 L168 41 L170 48 L177 50 L170 52 L168 59 L166 52 L159 50 Z" fill="rgba(13,138,138,0.24)" stroke="#0D8A8A" stroke-width="1.8"/>
+          </svg>
+          <h3>Mitra Cleaner Lokal</h3>
+          <p>Petugas terlatih di kota berkembang, siap dipesan sesuai jadwal.</p>
+        </div>
+      </div>
+    </div>
+    <div id="s2-portal"></div>
+  </div>
+
+  <!-- ===================== BEAM 1 (1 -> 2) ===================== -->
+  <div id="beam1-wrap" class="scene clip beam-layer" data-start="20.55" data-duration="1.00" data-track-index="6">
+    <div class="beam-bar" id="beam1"><div class="beam-wake"></div><div class="beam-core"></div></div>
+  </div>
+
+  <!-- ===================== SCENE 3: BUKTI PRODUK & 5-STEP JOURNEY STEPPER (32.55 - 59.25s) ===================== -->
+  <div id="s3" class="scene clip canvas-light" data-start="32.55" data-duration="26.70" data-track-index="2">
+    <div class="blob blob-l1" id="b3a"></div><div class="blob blob-l2" id="b3b"></div>
+
+    <!-- Top Label + 5-Step Journey Progress Bar -->
+    <div id="s3-top">
+      <div class="sec-tag lt" style="flex:none;"><i></i>03 / PRODUK &amp; ALUR MVP</div>
+      <div id="stepper">
+        <div class="st-track-bg"></div>
+        <div id="st-track-fill"></div>
+        <div class="st-node" id="sn1"><div class="num">1</div><span>Tipe Hunian</span><div class="st-node-act" id="sna1"><div class="num">1</div><span>Tipe Hunian</span></div></div>
+        <div class="st-node" id="sn2"><div class="num">2</div><span>Harga &amp; Promo</span><div class="st-node-act" id="sna2"><div class="num">2</div><span>Harga &amp; Promo</span></div></div>
+        <div class="st-node" id="sn3"><div class="num">3</div><span>Jadwal</span><div class="st-node-act" id="sna3"><div class="num">3</div><span>Jadwal</span></div></div>
+        <div class="st-node" id="sn4"><div class="num">4</div><span>Bayar Digital</span><div class="st-node-act" id="sna4"><div class="num">4</div><span>Bayar Digital</span></div></div>
+        <div class="st-node" id="sn5"><div class="num">5</div><span>Live Tracking</span><div class="st-node-act" id="sna5"><div class="num">5</div><span>Live Tracking</span></div></div>
+      </div>
+    </div>
+
+    <!-- 3D Phone Rig (Safe-Area 48px, Uncropped Promo, Authentic HTML/CSS UI from v3) -->
+    <div id="phone-rig">
+      <div id="phone-shadow"></div>
+      <div id="phone-scale-box">
+        <div id="phone">
+          <div id="phone-float">
+            <div class="hw-btn hw-l1"></div><div class="hw-btn hw-l2"></div><div class="hw-btn hw-r1"></div>
+            <div class="phone-frame"></div>
+            <div class="screen">
+              <div class="status-bar">
+                <span>09:41</span>
+                <div class="sb-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="#111827"><rect x="0" y="7" width="3" height="5" rx="0.8"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="0.8"/><rect x="9" y="2" width="3" height="10" rx="0.8"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.8"/></svg>
+                  <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="1" y="1" width="18" height="10" rx="2.5" stroke="#111827" stroke-width="1.6"/><rect x="3.2" y="3.2" width="13.6" height="5.6" rx="1" fill="#111827"/><rect x="20" y="4" width="2" height="4" rx="0.8" fill="#111827"/></svg>
+                </div>
+              </div>
+              <div class="island"></div>
+
+              <div id="app-vp">
+                <!-- Screen 1: Choose Place + Real bersihin_home.png -->
+                <div class="app-scr" id="scr-home">
+                  <div id="home-scroll">
+                    <div style="height:368px; background:#FAFAFA; border-bottom:1px solid #EEF2F5;">
+                      <div class="m3-appbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Pilih Tipe Hunian</div>
+                      <div class="m3-sec">
+                        <div class="m3-h">Di mana lokasi dibersihkan?</div>
+                        <div class="m3-p">Paket &amp; harga otomatis disesuaikan</div>
+                        <div class="place-list">
+                          <div class="place-card" id="pl-kos">
+                            <div class="place-card-sel" id="pl-kos-sel"></div>
+                            <div class="pic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/></svg></div>
+                            <div><div class="pt">Kamar Kos</div><div class="ps">1 ruangan · 3×3m – 4×4m</div></div>
+                            <div class="pr">Rp90k</div>
+                          </div>
+                          <div class="place-card">
+                            <div class="pic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="1.5"/><path d="M9 6h1M14 6h1M9 10h1M14 10h1M10 22v-3h4v3"/></svg></div>
+                            <div><div class="pt">Apartemen</div><div class="ps">Studio hingga 2 kamar</div></div>
+                            <div class="pr">Rp150k</div>
+                          </div>
+                          <div class="place-card">
+                            <div class="pic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></div>
+                            <div><div class="pt">Rumah</div><div class="ps">Pembersihan menyeluruh</div></div>
+                            <div class="pr">Rp180k</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="real-shot-wrap">
+                      <img src="assets/img/bersihin_home.png" alt="Services" />
+                      <div class="ui-card-hl" id="ui-svc-card" style="left:16px; top:137px; width:372px; height:105px;"></div>
+                      <div class="ui-hl" id="ui-price-box" style="left:94px; top:200px; width:104px; height:34px;"></div>
+                      <div class="ui-radio" id="ui-svc-radio" style="left:359px; top:190px;"><i></i></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Screen 2: Real bersihin_promo.png (100% Uncropped!) -->
+                <div class="app-scr" id="scr-promo">
+                  <div class="real-shot-wrap">
+                    <img src="assets/img/bersihin_promo.png" alt="Promo" />
+                    <div class="ui-hl" id="ui-promo-box" style="left:28px; top:148px; width:82px; height:36px;"></div>
+                  </div>
+                </div>
+
+                <!-- Screen 3: Atur Jadwal UI -->
+                <div class="app-scr" id="scr-sched">
+                  <div class="m3-appbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Atur Jadwal</div>
+                  <div class="m3-body" style="height:720px;">
+                    <div class="m3-chip-sum"><span>Kamar Kos · General Cleaning</span><span class="sum-price">Rp90.000</span></div>
+                    <div class="m3-label">Pilih Tanggal · Januari 2026</div>
+                    <div class="cal-row">
+                      <div class="cal-day"><span>Kam</span><b>8</b></div>
+                      <div class="cal-day"><span>Jum</span><b>9</b></div>
+                      <div class="cal-day act"><span>Sab</span><b>10</b></div>
+                      <div class="cal-day"><span>Min</span><b>11</b></div>
+                      <div class="cal-day"><span>Sen</span><b>12</b></div>
+                    </div>
+                    <div class="m3-label">Pilih Jam Kedatangan</div>
+                    <div class="time-grid">
+                      <div class="t-slot">08:00</div><div class="t-slot">09:00</div>
+                      <div class="t-slot">10:00<div class="on" id="slot-10-on">10:00</div></div>
+                      <div class="t-slot">13:00</div><div class="t-slot">15:00</div><div class="t-slot">17:00</div>
+                    </div>
+                    <div class="m3-info-card">
+                      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                      <div><div style="font-size:14px; font-weight:700; color:#111827;">Estimasi 90 menit</div><div style="font-size:12px; color:#6B7280;">Reschedule gratis hingga H-2 jam</div></div>
+                    </div>
+                    <div class="m3-cta">Lanjut ke Pembayaran</div>
+                  </div>
+                  <div class="m3-nav"><div class="ni act">Home</div><div class="ni">Bookings</div><div class="ni">Chat</div><div class="ni">Profile</div></div>
+                </div>
+
+                <!-- Screen 4: Pembayaran UI (Real SVGs + Success Modal) -->
+                <div class="app-scr" id="scr-pay">
+                  <div class="m3-appbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Pembayaran</div>
+                  <div class="m3-body" style="height:720px;">
+                    <div class="pay-summary">
+                      <div class="pay-row"><span>General Cleaning · Kos</span><span>Rp90.000</span></div>
+                      <div class="pay-row disc"><span>Promo Selamat Datang 20%</span><span>-Rp18.000</span></div>
+                      <div class="pay-row tot"><span>Total Bayar</span><span style="color:#2E7D32;">Rp72.000</span></div>
+                    </div>
+                    <div class="m3-label">Metode Pembayaran</div>
+                    <div class="pay-opt">
+                      <div class="sel-ring" id="po-qris-sel"></div>
+                      <div class="pic"><img src="assets/img/qris.svg" alt="QRIS" /></div>
+                      <div><div class="pt">QRIS</div><div class="ps">Bayar instan scan QR</div></div>
+                      <div class="rad"><i class="rad-dot" id="po-qris-dot"></i></div>
+                    </div>
+                    <div class="pay-opt">
+                      <div class="pic"><img src="assets/img/ewallet.svg" alt="E-Wallet" /></div>
+                      <div><div class="pt">E-Wallet</div><div class="ps">GoPay · OVO · DANA · ShopeePay</div></div>
+                      <div class="rad"></div>
+                    </div>
+                    <div class="pay-opt">
+                      <div class="pic"><img src="assets/img/virtual_account.svg" alt="Virtual Account" /></div>
+                      <div><div class="pt">Virtual Account</div><div class="ps">BCA · BNI · BRI · Mandiri</div></div>
+                      <div class="rad"></div>
+                    </div>
+                    <div class="m3-cta">Bayar Rp72.000 Sekarang</div>
+                  </div>
+                  <div id="pay-ok">
+                    <div id="pay-ok-ic"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+                    <h3>Pembayaran Berhasil!</h3>
+                    <p>Pesanan dikonfirmasi dan mitra cleaner bersiap menuju lokasi.</p>
+                    <div class="badge">✓ QRIS · Rp72.000 · Lunas</div>
+                  </div>
+                </div>
+
+                <!-- Screen 5: Live Tracking Aktif (Nadia A. + Moving Route Pin) -->
+                <div class="app-scr" id="scr-track">
+                  <div class="m3-appbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Lacak Pesanan</div>
+                  <div class="m3-body" style="height:720px;">
+                    <div class="track-hero">
+                      <div class="track-pill"><span class="pdot"></span>Petugas Menuju Lokasi</div>
+                      <div class="track-eta-row"><h4>General Cleaning · Kos</h4><span>10 mnt</span></div>
+                      <div class="mini-map">
+                        <svg width="332" height="170" viewBox="0 0 332 170" fill="none">
+                          <rect width="332" height="170" fill="#E6F4F1"/>
+                          <path d="M0 44 H332 M0 112 H332 M78 0 V170 M196 0 V170 M280 0 V170" stroke="#FFFFFF" stroke-width="10"/>
+                          <path d="M56 128 L78 112 L196 112 L196 44 L268 44" stroke="#0D8A8A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+                          <circle cx="268" cy="44" r="14" fill="#2E7D32" fill-opacity="0.22"/>
+                          <circle cx="268" cy="44" r="8" fill="#2E7D32" stroke="#FFFFFF" stroke-width="2.5"/>
+                        </svg>
+                        <div id="map-mover" style="position:absolute; left:68px; top:100px; width:28px; height:28px; border-radius:50%; background:#0D8A8A; border:3px solid #FFFFFF; box-shadow:0 4px 12px rgba(5,46,46,0.35); display:flex; align-items:center; justify-content:center;">
+                          <div style="width:8px; height:8px; border-radius:50%; background:#5EEAD4;"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cleaner-card">
+                      <div class="cl-av">NA</div>
+                      <div><div style="font-size:16px; font-weight:800; color:#111827;">Nadia A.</div><div style="font-size:12.5px; font-weight:600; color:#6B7280;">★ 4.9 · 428 pesanan selesai</div></div>
+                    </div>
+                    <div class="step-card">
+                      <div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:700;"><span>Status Pesanan</span><span style="color:#0D8A8A;">Real-Time</span></div>
+                      <div class="step-bar"><i id="live-bar"></i></div>
+                      <div class="step-lbls"><span class="act">Dikonfirmasi</span><span class="act">Menuju Lokasi</span><span>Dibersihkan</span><span>Selesai</span></div>
+                    </div>
+                  </div>
+                  <div class="m3-nav"><div class="ni">Home</div><div class="ni act">Bookings</div><div class="ni">Chat</div><div class="ni">Profile</div></div>
+                </div>
+
+                <div class="touch" id="touch"><div class="rip" id="touch-rip"></div><div class="dot" id="touch-dot"></div></div>
+              </div>
+              <div class="screen-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Editorial Duotone Callouts beside Phone -->
+      <div class="gcall" id="c3-hunian" style="left:195px; top:200px;">
+        <div class="ic">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17 L18 6 L31 17 V30 H5 Z" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <rect x="14" y="20" width="8" height="10" stroke="#111827" stroke-width="2"/>
+          </svg>
+        </div>
+        <div><div class="k">Step 1 · Hunian</div><div class="t">Kos · Apt · Rumah</div><div class="s">Paket sesuai luas ruangan</div></div>
+      </div>
+      <div class="gcall" id="c3-addon" style="left:1235px; top:245px;">
+        <div class="ic">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="10" width="24" height="16" rx="4" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <path d="M18 14 V22 M14 18 H22" stroke="#111827" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div><div class="k">Step 2 · Harga &amp; Promo</div><div class="t">Transparan + Add-ons</div><div class="s">General · Deep · AC · Promo 20%</div></div>
+      </div>
+      <div class="gcall" id="c3-sched" style="left:1235px; top:250px;">
+        <div class="ic">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="8" width="24" height="22" rx="4" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <path d="M6 15 H30 M13 5 V10 M23 5 V10" stroke="#111827" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div><div class="k">Step 3 · Jadwal</div><div class="t">Jadwal Fleksibel</div><div class="s">Pilih tanggal &amp; slot jam</div></div>
+      </div>
+      <div class="gcall" id="c3-pay" style="left:180px; top:260px;">
+        <div class="ic">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="9" width="26" height="18" rx="4" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <line x1="5" y1="15" x2="31" y2="15" stroke="#111827" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div><div class="k">Step 4 · Bayar</div><div class="t">QRIS · E-Wallet · VA</div><div class="s">Konfirmasi instan di aplikasi</div></div>
+      </div>
+      <div class="gcall" id="c3-track" style="left:1235px; top:165px;">
+        <div class="ic">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 31 C18 31, 8 22, 8 15 A10 10 0 0 1 28 15 C28 22, 18 31, 18 31 Z" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+            <circle cx="18" cy="15" r="3.5" fill="#111827"/>
+          </svg>
+        </div>
+        <div><div class="k">Step 5 · Lacak</div><div class="t">Pantau Real-Time</div><div class="s">ETA petugas &amp; status pesanan</div></div>
+      </div>
+      <!-- Floating 5-Star Rating Card (pairs with Live Tracking at end of Step 5!) -->
+      <div id="float-rate">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <span style="font-size:15px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--teal);">ULASAN SELESAI</span>
+          <span style="padding:4px 12px; border-radius:999px; background:var(--brand-green-lt); color:#1B5E20; font-size:14px; font-weight:800;">★ 5.0</span>
+        </div>
+        <div style="font-size:24px; font-weight:800; color:var(--dark);">Rating Bintang 5</div>
+        <div style="display:flex; gap:8px; margin:12px 0;">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+        </div>
+        <div style="font-size:18px; font-weight:600; color:var(--ink-soft);">Nadia A. · Bersih banget &amp; tepat waktu</div>
+      </div>
+    </div>
+    <div id="s3-morph"></div>
+  </div>
+
+  <!-- ===================== SCENE 4: 2x2 COMPETITIVE MATRIX & MAGELANG CLUSTER (59.10 - 75.35s) ===================== -->
+  <div id="s4" class="scene clip canvas-light" data-start="59.10" data-duration="16.25" data-track-index="3">
+    <div class="blob blob-l1" id="b4a"></div><div class="blob blob-l2" id="b4b"></div>
+    <div id="s4-cam" class="cam">
+      <div id="s4-head">
+        <div class="sec-tag lt" id="s4-tag"><i></i>04 / POSISI KOMPETITIF</div>
+        <div class="sec-h2" id="s4-h" style="color:var(--dark); font-size:60px;">
+          <span class="mask"><span class="mi">Mengisi&nbsp;</span></span><span class="mask"><span class="mi serif teal">Ruang Kosong</span></span><span class="mask"><span class="mi">&nbsp;di Kota Berkembang</span></span>
+        </div>
+      </div>
+      <div id="s4-grid">
+        <!-- Left: 2x2 Competitive Positioning Matrix -->
+        <div class="ecard" id="matrix-card">
+          <div class="mx-stage">
+            <div class="mx-sweet" id="mx-sweet"></div>
+            <div class="mx-axis-y" id="mx-ay"></div>
+            <div class="mx-axis-x" id="mx-ax"></div>
+            <!-- Axis Labels -->
+            <div class="mx-lbl" style="left:50%; top:4px; transform:translateX(-50%); color:var(--teal); border-color:rgba(13,138,138,0.28);">▲ Digital &amp; Terstandar</div>
+            <div class="mx-lbl" style="left:50%; bottom:4px; transform:translateX(-50%);">▼ Manual / Harga Buram</div>
+            <div class="mx-lbl" style="left:8px; top:50%; transform:translateY(-50%);">◀ Kota Metropolitan</div>
+            <div class="mx-lbl" style="right:8px; top:50%; transform:translateY(-50%); color:var(--teal); border-color:rgba(13,138,138,0.28);">Hyper-Local Kota Berkembang ▶</div>
+
+            <!-- Plot 1: Bottom-Right — Jasa Konvensional (paper invoice + manual phone) -->
+            <div class="mx-plot" id="mx-konv" style="left:535px; top:404px;">
+              <div class="art">
+                <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="7" width="18" height="26" rx="3" fill="rgba(13,138,138,0.12)" stroke="#111827" stroke-width="2"/>
+                  <line x1="10" y1="14" x2="20" y2="14" stroke="#0D8A8A" stroke-width="2"/>
+                  <line x1="10" y1="20" x2="18" y2="20" stroke="#111827" stroke-width="2"/>
+                  <path d="M29 14 C33 14, 36 18, 36 22 C36 28, 32 33, 27 33" stroke="#0D8A8A" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div><h4>Jasa Konvensional</h4><p>Lokal, namun belum terstandar</p></div>
+            </div>
+
+            <!-- Plot 2: Top-Left — Aplikasi Besar (metropolitan skyscrapers silhouette) -->
+            <div class="mx-plot" id="mx-big" style="left:52px; top:118px;">
+              <div class="art">
+                <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="16" width="12" height="20" rx="2" fill="rgba(13,138,138,0.12)" stroke="#111827" stroke-width="2"/>
+                  <rect x="20" y="7" width="15" height="29" rx="2" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+                  <path d="M24 13 H26 M29 13 H31 M24 19 H26 M29 19 H31 M24 25 H26 M29 25 H31" stroke="#111827" stroke-width="2"/>
+                </svg>
+              </div>
+              <div><h4>Aplikasi Besar</h4><p>Terpusat di kota metropolitan</p></div>
+            </div>
+
+            <!-- Plot 3: Top-Right Sweet Spot — BersihIn -->
+            <div id="mx-pulse"></div>
+            <div id="mx-bersihin">
+              <div class="logo-sq" style="width:66px; height:66px; border-radius:18px;"><img src="assets/img/app_logo_mark.png" style="width:52px; height:52px;" alt="BersihIn" /></div>
+              <div>
+                <div style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--teal); text-transform:uppercase;">✦ Sweet Spot</div>
+                <div style="font-size:30px; font-weight:800; color:var(--dark); letter-spacing:-0.03em;">Bersih<span class="teal">In</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Peta Klaster Magelang (Kampus & Kos-kosan) -->
+        <div class="ecard" id="cluster-card">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:16px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--teal);">PILOT LAUNCH</div>
+              <div style="font-size:32px; font-weight:800; color:var(--dark); letter-spacing:-0.025em;">Klaster Magelang</div>
+            </div>
+            <span style="padding:8px 16px; border-radius:999px; background:var(--mint); color:var(--teal); font-size:16px; font-weight:800;">7°28′S · 110°13′E</span>
+          </div>
+          <div class="cl-map-box">
+            <svg width="548" height="528" viewBox="0 0 548 528" fill="none">
+              <!-- Stylized Magelang arterial roads -->
+              <path d="M0 160 C160 170, 320 130, 548 150 M0 350 C180 330, 350 370, 548 340 M170 0 C185 180, 155 340, 180 528 M370 0 C355 170, 385 330, 360 528" stroke="#FFFFFF" stroke-width="11"/>
+              <!-- Soft Focus Zone -->
+              <circle cx="274" cy="264" r="195" fill="rgba(13,138,138,0.08)" stroke="#0D8A8A" stroke-width="1.8" stroke-dasharray="8 8"/>
+              <circle cx="274" cy="264" r="115" fill="rgba(13,138,138,0.10)" stroke="#0D8A8A" stroke-width="1.5"/>
+              <!-- Connection arcs between Kampus & Kos clusters -->
+              <path id="cl-arc1" d="M250 185 Q180 265 162 340" stroke="#0D8A8A" stroke-width="2.5" stroke-dasharray="6 5"/>
+              <path id="cl-arc2" d="M288 185 Q350 250 378 320" stroke="#0D8A8A" stroke-width="2.5" stroke-dasharray="6 5"/>
+            </svg>
+            <!-- Campus Pin -->
+            <div class="cl-pin" id="pin-kampus" style="left:162px; top:142px;">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 L14 6 L25 12 L14 18 Z" fill="rgba(13,138,138,0.20)" stroke="#0D8A8A" stroke-width="2.2"/><path d="M7 14 V21 C10 23, 18 23, 21 21 V14" stroke="#111827" stroke-width="2.2"/></svg>
+              Kawasan Kampus
+            </div>
+            <!-- Kos Cluster Pin 1 -->
+            <div class="cl-pin" id="pin-kos1" style="left:54px; top:324px;">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 L13 5 L22 13 V22 H4 Z" fill="rgba(13,138,138,0.20)" stroke="#0D8A8A" stroke-width="2.2"/><rect x="10" y="15" width="6" height="7" stroke="#111827" stroke-width="2"/></svg>
+              Area Kos Utara
+            </div>
+            <!-- Kos Cluster Pin 2 -->
+            <div class="cl-pin" id="pin-kos2" style="left:280px; top:308px;">
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 L13 5 L22 13 V22 H4 Z" fill="rgba(13,138,138,0.20)" stroke="#0D8A8A" stroke-width="2.2"/><rect x="10" y="15" width="6" height="7" stroke="#111827" stroke-width="2"/></svg>
+              Klaster Kos Pusat
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCENE 5: MODEL BISNIS — REVENUE FLOW DIAGRAM (74.48 - 92.83s, DEEP TEAL) ===================== -->
+  <div id="s5" class="scene clip canvas-dark" data-start="74.48" data-duration="18.35" data-track-index="4">
+    <div class="blob blob-d1" id="b5a"></div><div class="blob blob-d2" id="b5b"></div>
+    <div id="s5-cam" class="cam">
+      <div id="s5-head">
+        <div class="sec-tag dk" id="s5-tag"><i></i>05 / MODEL BISNIS</div>
+        <div class="sec-h2" id="s5-h" style="color:#F0FDFA; font-size:62px;">
+          <span class="mask"><span class="mi">Tiga Sumber&nbsp;</span></span><span class="mask"><span class="mi serif mint-b">Pendapatan</span></span><span class="mask"><span class="mi">&nbsp;Berkelanjutan</span></span>
+        </div>
+      </div>
+
+      <div id="rev-stage">
+        <!-- Source Node: Transaksi Pengguna -->
+        <div id="rev-src">
+          <svg class="art-flt" width="128" height="114" viewBox="0 0 128 114" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="16" y="24" width="96" height="68" rx="16" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.6"/>
+            <path d="M16 44 H112" stroke="#FFFFFF" stroke-width="2.4"/>
+            <rect x="76" y="56" width="36" height="22" rx="8" fill="#052E2E" stroke="#5EEAD4" stroke-width="2.4"/>
+            <circle cx="88" cy="67" r="4" fill="#5EEAD4"/>
+            <path d="M32 64 H56 M32 74 H48" stroke="#FFFFFF" stroke-width="2.4"/>
+          </svg>
+          <h3>Transaksi Pengguna</h3>
+          <p>Aliran pendapatan terdiversifikasi dari setiap pesanan</p>
+        </div>
+
+        <!-- 3 Glowing SVG Branch Paths -->
+        <svg id="rev-lines" viewBox="0 0 180 645" fill="none">
+          <path id="rv-p1" d="M0 320 C90 320, 75 108, 178 108" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="360" stroke-dashoffset="360"/>
+          <path id="rv-p2" d="M0 320 L178 320" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+          <path id="rv-p3" d="M0 320 C90 320, 75 538, 178 538" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="360" stroke-dashoffset="360"/>
+        </svg>
+
+        <!-- 3 Illustrated Revenue Pillar Cards -->
+        <div class="rev-list">
+          <!-- Pillar 1: Komisi Transaksi (coins + % flowing to platform) -->
+          <div class="dcard rev-pillar" id="rp1">
+            <div class="art">
+              <svg width="82" height="82" viewBox="0 0 82 82" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="28" cy="30" r="16" fill="rgba(94,234,212,0.18)" stroke="#5EEAD4" stroke-width="2.4"/>
+                <path d="M22 36 L34 24" stroke="#FFFFFF" stroke-width="2.4"/>
+                <circle cx="23" cy="25" r="2.2" fill="#FFFFFF"/><circle cx="33" cy="35" r="2.2" fill="#FFFFFF"/>
+                <circle cx="54" cy="52" r="16" fill="rgba(94,234,212,0.14)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <path d="M46 52 H62 M54 44 V60" stroke="#5EEAD4" stroke-width="2.4"/>
+                <path d="M45 24 C56 24, 62 30, 62 34" stroke="#5EEAD4" stroke-width="2.2" stroke-dasharray="4 4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="badge">Sumber 01</div>
+              <h3>Komisi Transaksi Platform</h3>
+              <p>Persentase komisi dari setiap pesanan yang dikerjakan mitra cleaner lokal.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Layanan Add-ons (sparkling AC unit + deep cleaning vacuum) -->
+          <div class="dcard rev-pillar" id="rp2">
+            <div class="art">
+              <svg width="82" height="82" viewBox="0 0 82 82" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- AC Unit -->
+                <rect x="10" y="16" width="62" height="24" rx="6" fill="rgba(94,234,212,0.18)" stroke="#5EEAD4" stroke-width="2.4"/>
+                <line x1="18" y1="32" x2="64" y2="32" stroke="#FFFFFF" stroke-width="2.2"/>
+                <circle cx="62" cy="24" r="2.2" fill="#FFFFFF"/>
+                <!-- Cool breeze waves + vacuum wand -->
+                <path d="M22 48 C22 54, 18 56, 18 62 M34 48 C34 54, 30 56, 30 62" stroke="#5EEAD4" stroke-width="2.2"/>
+                <path d="M56 48 L48 68 H68 L62 60" fill="rgba(94,234,212,0.14)" stroke="#FFFFFF" stroke-width="2.4"/>
+                <path d="M68 44 L70 39 L72 44 L77 46 L72 48 L70 53 L68 48 L63 46 Z" fill="#5EEAD4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="badge">Sumber 02</div>
+              <h3>Margin Layanan Add-ons</h3>
+              <p>Tambahan nilai transaksi dari cuci AC, deep cleaning, dan perawatan ekstra.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 3: Langganan & B2B Kos (monthly calendar cycle + row of kos room doors) -->
+          <div class="dcard rev-pillar" id="rp3">
+            <div class="art">
+              <svg width="82" height="82" viewBox="0 0 82 82" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Row of Kos Room Doors -->
+                <rect x="10" y="34" width="18" height="34" rx="3" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <rect x="32" y="34" width="18" height="34" rx="3" fill="rgba(94,234,212,0.22)" stroke="#FFFFFF" stroke-width="2.2"/>
+                <rect x="54" y="34" width="18" height="34" rx="3" fill="rgba(94,234,212,0.16)" stroke="#5EEAD4" stroke-width="2.2"/>
+                <circle cx="24" cy="52" r="1.8" fill="#FFFFFF"/><circle cx="46" cy="52" r="1.8" fill="#5EEAD4"/><circle cx="68" cy="52" r="1.8" fill="#FFFFFF"/>
+                <!-- Monthly Subscription Cycle Arc on Top -->
+                <path d="M22 24 C30 12, 52 12, 60 24" stroke="#5EEAD4" stroke-width="2.4"/>
+                <path d="M55 24 L61 25 L60 18" stroke="#5EEAD4" stroke-width="2.4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="badge">Sumber 03</div>
+              <h3>Langganan Bulanan &amp; Kemitraan B2B Kos</h3>
+              <p>Paket rutin hemat untuk anak kos serta kerja sama resmi dengan pengelola kos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCENE 6: ROADMAP EKSEKUSI -> MINIMALIST PITCH CLOSING (91.92 - 105.00s) ===================== -->
+  <div id="s6" class="scene clip canvas-light" data-start="91.92" data-duration="13.08" data-track-index="5">
+    <div class="blob blob-l1" id="b6a"></div><div class="blob blob-l2" id="b6b"></div>
+    <div id="s6-cam" class="cam">
+      <!-- Part 6A: Roadmap Eksekusi Growth Milestone Curve (78.2 - 85.8s) -->
+      <div id="s6-road">
+        <div id="s6-head">
+          <div class="sec-tag lt" id="s6-tag1"><i></i>06 / ROADMAP EKSEKUSI</div>
+          <div class="sec-h2" id="s6-h1" style="color:var(--dark); font-size:62px;">
+            <span class="mask"><span class="mi">Langkah Terukur&nbsp;</span></span><span class="mask"><span class="mi serif teal">Menuju Skala</span></span>
+          </div>
+        </div>
+        <div id="road-stage">
+          <svg width="1680" height="655" viewBox="0 0 1680 655" fill="none" style="position:absolute; inset:0;">
+            <defs>
+              <linearGradient id="rmFill" x1="0" y1="160" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0D8A8A" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#0D8A8A" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <path id="rm-area" d="M80 560 C460 540, 740 430, 840 390 C1060 300, 1340 245, 1600 220 L1600 620 L80 620 Z" fill="url(#rmFill)"/>
+            <path id="rm-curve" d="M80 560 C460 540, 740 430, 840 390 C1060 300, 1340 245, 1600 220" stroke="#0D8A8A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1700" stroke-dashoffset="1700"/>
+            <!-- 3 Milestone Dots on Curve -->
+            <circle id="rm-d1" cx="240" cy="542" r="13" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="5"/>
+            <circle id="rm-d2" cx="840" cy="390" r="13" fill="#FFFFFF" stroke="#0D8A8A" stroke-width="5"/>
+            <circle id="rm-d3" cx="1440" cy="240" r="13" fill="#0D8A8A" stroke="#FFFFFF" stroke-width="4"/>
+          </svg>
+
+          <!-- Fase 1: Validasi MVP -->
+          <div class="ecard rm-card" id="rm1" style="left:16px; top:254px;">
+            <div class="rm-top">
+              <div class="rm-art">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="14" y="6" width="28" height="44" rx="7" fill="rgba(13,138,138,0.16)" stroke="#111827" stroke-width="2.2"/>
+                  <path d="M21 24 L25 28 L34 19" stroke="#0D8A8A" stroke-width="2.6"/>
+                  <line x1="21" y1="36" x2="35" y2="36" stroke="#111827" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div><div class="rm-phase">Fase 01</div><h3>Validasi MVP</h3></div>
+            </div>
+            <p>Uji alur pemesanan, transparansi tarif, dan kepuasan pengguna awal.</p>
+          </div>
+
+          <!-- Fase 2: Pilot Area Kampus & Kos Magelang -->
+          <div class="ecard rm-card" id="rm2" style="left:605px; top:112px;">
+            <div class="rm-top">
+              <div class="rm-art">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 24 L22 14 L38 24 V44 H6 Z" fill="rgba(13,138,138,0.16)" stroke="#0D8A8A" stroke-width="2.2"/>
+                  <path d="M40 44 C40 44, 32 34, 32 28 A8 8 0 0 1 48 28 C48 34, 40 44, 40 44 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.2"/>
+                  <circle cx="40" cy="28" r="2.6" fill="#0D8A8A"/>
+                </svg>
+              </div>
+              <div><div class="rm-phase">Fase 02</div><h3>Pilot Kampus &amp; Kos Magelang</h3></div>
+            </div>
+            <p>Fokus akuisisi mahasiswa, anak kos, dan kemitraan pengelola kos lokal.</p>
+          </div>
+
+          <!-- Fase 3: Ekspansi Kota Berkembang -->
+          <div class="ecard rm-card" id="rm3" style="left:1194px; top:0px; border-color:var(--teal);">
+            <div class="rm-top">
+              <div class="rm-art">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="14" cy="38" r="7" fill="rgba(13,138,138,0.18)" stroke="#0D8A8A" stroke-width="2.2"/>
+                  <circle cx="28" cy="18" r="7" fill="rgba(13,138,138,0.18)" stroke="#0D8A8A" stroke-width="2.2"/>
+                  <circle cx="44" cy="34" r="7" fill="rgba(13,138,138,0.28)" stroke="#111827" stroke-width="2.2"/>
+                  <line x1="18" y1="32" x2="24" y2="24" stroke="#111827" stroke-width="2.2"/>
+                  <line x1="33" y1="23" x2="39" y2="29" stroke="#111827" stroke-width="2.2"/>
+                  <line x1="21" y1="37" x2="37" y2="35" stroke="#0D8A8A" stroke-width="2" stroke-dasharray="3 3"/>
+                </svg>
+              </div>
+              <div><div class="rm-phase">Fase 03</div><h3>Ekspansi Kota Berkembang</h3></div>
+            </div>
+            <p>Replikasi model hyper-local ke kota pendidikan &amp; berkembang lainnya.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 6B: Minimalist Pitch Closing (85.85 - 90.00s — NO CTA button, NO extra subtitle!) -->
+      <div id="s6-close">
+        <div id="s6-lockup">
+          <div class="logo-sq" id="s6-logo" style="width:220px; height:220px; border-radius:54px;">
+            <img src="assets/img/app_logo_mark.png" style="width:178px; height:178px;" alt="BersihIn" />
+          </div>
+          <div id="s6-wm"><span class="mask"><span class="mi">Bersih</span></span><span class="mask"><span class="mi teal">In</span></span></div>
+        </div>
+        <div id="s6-rule-wrap">
+          <svg width="620" height="4" viewBox="0 0 620 4" fill="none">
+            <defs><linearGradient id="gRuleEnd" x1="0" y1="0" x2="620" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0D8A8A" stop-opacity="0"/><stop offset="50%" stop-color="#0D8A8A" stop-opacity="0.75"/><stop offset="100%" stop-color="#0D8A8A" stop-opacity="0"/></linearGradient></defs>
+            <line id="s6-rule" x1="0" y1="2" x2="620" y2="2" stroke="url(#gRuleEnd)" stroke-width="2" stroke-dasharray="620" stroke-dashoffset="620" />
+          </svg>
+        </div>
+        <div id="s6-tag">
+          <span class="mask"><span class="mi">Clean space,&nbsp;</span></span><span class="mask"><span class="mi serif">clear mind.</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BEAM 2 (5 -> 6) ===================== -->
+  <div id="beam2-wrap" class="scene clip beam-layer" data-start="91.88" data-duration="1.00" data-track-index="6">
+    <div class="beam-bar" id="beam2"><div class="beam-wake"></div><div class="beam-core"></div></div>
+  </div>
+
+  <!-- ===================== FROSTED GLASS SUBTITLE LAYER ===================== -->
+  <div id="sub-layer" class="clip" data-start="0" data-duration="105" data-track-index="9"></div>
+
+  <!-- ===================== SUBTLE 3% FILM GRAIN ===================== -->
+  <div id="grain" class="clip" data-start="0" data-duration="105" data-track-index="10"></div>
+</div>
+
+<script>
+  gsap.registerPlugin(CustomEase);
+  CustomEase.create("editorial", "M0,0 C0.16,1 0.3,1 1,1");
+  CustomEase.create("swift",     "M0,0 C0.65,0 0.35,1 1,1");
+  CustomEase.create("sweep",     "M0,0 C0.76,0 0.24,1 1,1");
+  CustomEase.create("exitOut",   "M0,0 C0.55,0 0.85,0.2 1,1");
+  const SPRING = "back.out(1.6)";
+  const SPRING_SOFT = "back.out(1.25)";
+
+  const tl = gsap.timeline({ paused: true });
+  const qa = (s) => Array.from(document.querySelectorAll(s));
+  function ft(t, el, from, to) { tl.fromTo(el, from, Object.assign({ immediateRender: false }, to), t); }
+  function toT(t, el, to) { tl.to(el, to, t); }
+  function pulseRing(t, el, s0, s1, dur, op0 = 0.85, repeat = 0) {
+    tl.to(el, { opacity: op0, scale: s0, duration: 0.02, ease: "none" }, t);
+    tl.to(el, { opacity: 0, scale: s1, duration: dur, ease: "editorial", repeat }, t + 0.02);
+  }
+  function revealLines(sel, times, opt = {}) {
+    const items = qa(sel + " .mi");
+    items.forEach((el, i) => {
+      const t = Array.isArray(times) ? times[Math.min(i, times.length - 1)] : times + i * (opt.stagger ?? 0.08);
+      ft(t, el, { yPercent: 120, opacity: 0.001 }, { yPercent: 0, opacity: 1, duration: opt.d ?? 0.68, ease: opt.ease ?? "editorial" });
+    });
+  }
+  function popCard(t, el, opt = {}) {
+    ft(t, el,
+      { opacity: 0, scale: opt.s0 ?? 0.90, y: opt.y ?? 24, x: opt.x ?? 0 },
+      { opacity: 1, scale: 1, y: 0, x: 0, duration: opt.d ?? 0.54, ease: opt.ease ?? "editorial" }
+    );
+  }
+
+  /* =========================================================
+     33 STRICTLY NON-OVERLAPPING FROSTED GLASS SUBTITLE CUES
+     (105.0s Relaxed Technopreneur v2; min gap >= 60ms)
+     ========================================================= */
+  const SUB_CUES = [
+    [0.250, 2.180, "Padatnya jadwal kuliah dan kerja"],
+    [2.340, 5.461, "sering membuat kamar kos terbengkalai karena tidak sempat dibersihkan."],
+    [5.751, 8.477, "Di sisi lain, di kota berkembang seperti Magelang,"],
+    [8.637, 11.752, "jasa kebersihan yang siap menangani hunian ringkas masih jarang."],
+    [12.042, 14.660, "Kalaupun ada, prosesnya masih manual."],
+    [14.900, 17.778, "Harga tidak jelas di awal, pesan lewat chat berbelit,"],
+    [17.938, 20.591, "dan paketnya sering tidak cocok untuk ukuran kamar kos."],
+    [21.041, 22.843, "Di sinilah BersihIn hadir."],
+    [23.113, 25.593, "Sebuah platform mobile yang menangkap peluang tersebut"],
+    [25.753, 28.212, "dengan menyederhanakan pemesanan jasa kebersihan,"],
+    [28.372, 32.007, "menstandarkan layanan, dan menyesuaikan paket sesuai tipe hunian."],
+    [32.457, 35.559, "Saat ini, prototipe aplikasi mobile BersihIn"],
+    [35.719, 38.199, "sudah dirancang mencakup alur pemesanan utuh."],
+    [38.469, 42.270, "Pengguna cukup memilih tipe hunian dari kos, apartemen, hingga rumah,"],
+    [42.430, 45.454, "melihat harga transparan lengkap dengan layanan tambahan dan promo."],
+    [45.744, 47.509, "Lalu atur jadwal fleksibel,"],
+    [48.749, 52.285, "bayar praktis lewat QRIS, e-wallet, atau Virtual Account,"],
+    [53.325, 55.350, "hingga pantau petugas secara real-time."],
+    [59.040, 61.366, "Lalu, mengapa BersihIn punya peluang?"],
+    [61.656, 65.284, "Jasa konvensional memang dekat secara lokal, tapi belum terstandar."],
+    [65.554, 68.633, "Sementara aplikasi besar masih terpusat di kota metropolitan."],
+    [68.923, 71.076, "BersihIn mengisi ruang kosong di antaranya"],
+    [71.236, 74.376, "lewat pendekatan hyper-local, dimulai dari Magelang."],
+    [74.826, 78.827, "Dari sisi model bisnis, BersihIn bertumpu pada tiga sumber pendapatan."],
+    [79.097, 82.592, "Pertama, komisi platform dari setiap transaksi mitra cleaner."],
+    [82.842, 86.671, "Kedua, margin dari layanan tambahan seperti cuci AC dan deep cleaning."],
+    [86.921, 89.876, "Ketiga, paket langganan bulanan bagi anak kos"],
+    [90.036, 91.931, "dan kerja sama pengelola kos."],
+    [92.381, 95.248, "Ke depan, fokus kami adalah validasi MVP"],
+    [95.408, 98.183, "dan uji coba di kawasan kampus serta kos-kosan Magelang,"],
+    [98.343, 100.650, "sebelum berekspansi ke kota berkembang lainnya."],
+    [101.020, 102.171, "BersihIn."],
+    [102.331, 104.436, "Clean space, clear mind."]
+  ];
+  const subLayer = document.getElementById("sub-layer");
+  SUB_CUES.forEach(([inSt, outSt, text], idx) => {
+    const slot = document.createElement("div");
+    slot.className = "sub-slot";
+    const pill = document.createElement("div");
+    pill.className = "sub-pill";
+    pill.id = "sub-" + idx;
+    pill.textContent = text;
+    slot.appendChild(pill);
+    subLayer.appendChild(slot);
+    gsap.set(pill, { opacity: 0, y: 12, scale: 0.98 });
+    ft(inSt, pill, { opacity: 0, y: 12, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "editorial" });
+    toT(outSt, pill, { opacity: 0, y: -4, scale: 0.99, duration: 0.10, ease: "power2.in" });
+  });
+
+  /* =========================================================
+     INITIAL STATES (100% DETERMINISTIC, ZERO STATICGUARD WARNINGS)
+     ========================================================= */
+  gsap.set(qa(".mi"), { yPercent: 120, opacity: 0.001 });
+  gsap.set([
+    "#s1-chat", "#m1", "#typing", "#m2",
+    "#s1-personas", "#s1-tag1", "#pc1", "#pc2", "#pc3",
+    "#s1-gap", "#s1-tag2", "#gap-card", "#gap-fill", "#gap-supply", "#gap-dot", "#gap-badge", "#mp1", "#mp2", "#mp3",
+    "#s2-tag", "#s2-brand", "#es1", "#es2", "#es3", "#eco-hub", "#eco-right", "#ec-l1", "#ec-l2", "#ec-l3", "#ec-r1", "#edot1", "#edot2", "#s2-portal",
+    "#s3-top", "#sna1", "#sna2", "#sna3", "#sna4", "#sna5", "#phone", "#phone-shadow",
+    "#pl-kos-sel", "#ui-svc-card", "#ui-price-box", "#ui-svc-radio", "#ui-promo-box",
+    "#slot-10-on", "#po-qris-sel", "#po-qris-dot", "#pay-ok", "#pay-ok-ic",
+    "#touch", "#touch-rip", "#c3-hunian", "#c3-addon", "#c3-sched", "#c3-pay", "#c3-track", "#float-rate", "#s3-morph",
+    "#s4-tag", "#matrix-card", "#mx-sweet", "#mx-konv", "#mx-big", "#mx-bersihin", "#mx-pulse",
+    "#cluster-card", "#pin-kampus", "#pin-kos1", "#pin-kos2", "#cl-arc1", "#cl-arc2",
+    "#s5-tag", "#rev-src", "#rp1", "#rp2", "#rp3",
+    "#s6-tag1", "#rm-area", "#rm-d1", "#rm-d2", "#rm-d3", "#rm1", "#rm2", "#rm3",
+    "#s6-close", "#s6-logo"
+  ], { opacity: 0 });
+  gsap.set("#s2", { clipPath: "inset(0 100% 0 0)" });
+  gsap.set("#s5", { clipPath: "circle(0% at 50% 50%)", opacity: 1 });
+  gsap.set("#s6", { clipPath: "inset(0 100% 0 0)" });
+  gsap.set(["#beam1", "#beam2"], { x: -174 });
+  gsap.set(["#scr-promo", "#scr-sched", "#scr-pay", "#scr-track"], { x: 404 });
+  gsap.set("#st-track-fill", { scaleX: 0.01 });
+  gsap.set("#mx-ay", { scaleY: 0 });
+  gsap.set("#mx-ax", { scaleX: 0 });
+
+  // Gentle micro-animations on duotone illustrations & sparkles across full 105s
+  qa(".art-flt").forEach((el, i) => {
+    ft(0.5 + (i % 3) * 0.4, el, { y: 0 }, { y: -7, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 46 });
+  });
+  qa(".spark").forEach((el, i) => {
+    ft(20.8 + i * 0.3, el, { scale: 0.85, opacity: 0.7 }, { scale: 1.15, opacity: 1, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 10, transformOrigin: "50% 50%" });
+  });
+
+  /* =========================================================
+     SCENE 1: PROBLEM STATEMENT & MARKET GAP (0.00 - 21.45s)
+     ========================================================= */
+  ft(0.0, "#b1a", { x: 0, y: 0 }, { x: 110, y: 70, duration: 21.2, ease: "sine.inOut" });
+  ft(0.0, "#b1b", { x: 0, y: 0 }, { x: -90, y: -60, duration: 21.2, ease: "sine.inOut" });
+  ft(0.0, "#s1-cam", { scale: 0.99 }, { scale: 1.035, duration: 20.6, ease: "sine.inOut" });
+
+  // Phase 1A: 2-bubble chat opener (0 - 4.85s -> comfortable reading time!)
+  ft(0.10, "#s1-chat", { opacity: 0, y: 28, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "editorial" });
+  ft(0.40, "#m1", { opacity: 0, x: 40, scale: 0.92 }, { opacity: 1, x: 0, scale: 1, duration: 0.48, ease: SPRING_SOFT });
+  ft(1.65, "#typing", { opacity: 0, x: -20, scale: 0.85 }, { opacity: 1, x: 0, scale: 1, duration: 0.22, ease: "editorial" });
+  ["#td1", "#td2", "#td3"].forEach((d, i) => {
+    ft(1.68 + i * 0.08, d, { y: 0, opacity: 0.45 }, { y: -7, opacity: 1, duration: 0.14, ease: "sine.inOut", yoyo: true, repeat: 3 });
+  });
+  toT(2.25, "#typing", { opacity: 0, scale: 0.85, duration: 0.12, ease: "power2.in" });
+  ft(2.35, "#m2", { opacity: 0, x: -40, scale: 0.92 }, { opacity: 1, x: 0, scale: 1, duration: 0.48, ease: SPRING_SOFT });
+  toT(4.78, "#s1-chat", { opacity: 0, scale: 1.16, y: -30, duration: 0.40, ease: "exitOut" });
+
+  // Phase 1B: 3 Editorial Duotone Persona Cards (5.0 - 10.25s -> Pekerja Muda held 3.5 full seconds!)
+  ft(4.96, "#s1-personas", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "editorial" });
+  ft(5.00, "#s1-tag1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s1-h1", [5.06, 5.18], { d: 0.62 });
+  popCard(5.10, "#pc1", { y: 36 });
+  popCard(5.85, "#pc2", { y: 36 });
+  popCard(6.60, "#pc3", { y: 36 });
+  toT(10.05, "#s1-personas", { opacity: 0, y: -28, duration: 0.40, ease: "exitOut" });
+
+  // Phase 1C: Animated Market Gap Line Chart + 3 Mini Problem Cards (10.25 - 21.45s)
+  ft(10.25, "#s1-gap", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "editorial" });
+  ft(10.28, "#s1-tag2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s1-h2", [10.34, 10.46], { d: 0.62 });
+  popCard(10.40, "#gap-card", { y: 24, s0: 0.96 });
+  ft(10.75, "#gap-supply", { opacity: 0 }, { opacity: 1, duration: 0.65, ease: "editorial" });
+  ft(10.95, "#gap-demand", { attr: { "stroke-dashoffset": 1050 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.55, ease: "editorial" });
+  ft(11.50, "#gap-fill", { opacity: 0 }, { opacity: 1, duration: 0.95, ease: "editorial" });
+  ft(12.35, "#gap-dot", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.40, ease: SPRING, transformOrigin: "50% 50%" });
+  ft(12.45, "#gap-badge", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.48, ease: SPRING_SOFT, transformOrigin: "50% 50%" });
+  popCard(12.09, "#mp1", { x: 34, y: 0 });
+  popCard(14.95, "#mp2", { x: 34, y: 0 });
+  popCard(17.99, "#mp3", { x: 34, y: 0 });
+
+  /* =========================================================
+     TRANSITION 1 -> 2: LUMINOUS CLEAN SWEEP (20.58 - 21.40s)
+     ========================================================= */
+  ft(20.58, "#s2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.82, ease: "sweep" });
+  ft(20.58, "#beam1", { x: -174 }, { x: 1746, duration: 0.82, ease: "sweep" });
+
+  /* =========================================================
+     SCENE 2: SOLUSI & DIAGRAM EKOSISTEM (20.58 - 32.63s)
+     ========================================================= */
+  ft(20.6, "#b2a", { x: 0, y: 0 }, { x: 120, y: 60, duration: 12.0, ease: "sine.inOut" });
+  ft(20.6, "#b2b", { x: 0, y: 0 }, { x: -110, y: -50, duration: 12.0, ease: "sine.inOut" });
+  ft(20.9, "#s2-cam", { scale: 0.985 }, { scale: 1.025, duration: 11.1, ease: "sine.inOut" });
+
+  ft(21.02, "#s2-tag", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s2-h", [21.08, 21.24], { d: 0.65 });
+  ft(21.14, "#s2-brand", { opacity: 0, scale: 0.72, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.68, ease: SPRING });
+
+  // Ecosystem Bridge Diagram left -> center -> right
+  popCard(23.16, "#es1", { x: -34, y: 0 });
+  popCard(23.46, "#es2", { x: -34, y: 0 });
+  popCard(23.76, "#es3", { x: -34, y: 0 });
+  ft(24.24, "#ec-l1", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  ft(24.34, "#ec-l2", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  ft(24.44, "#ec-l3", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  popCard(25.50, "#eco-hub", { y: 30, s0: 0.86, ease: SPRING_SOFT });
+  ft(27.64, "#ec-r1", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  popCard(28.22, "#eco-right", { x: 34, y: 0, ease: SPRING_SOFT });
+  // Flowing connector dots
+  ft(25.80, "#edot1", { opacity: 0, x: 0 }, { opacity: 1, x: 142, duration: 1.4, ease: "sine.inOut", repeat: 4 });
+  ft(28.50, "#edot2", { opacity: 0, x: 0 }, { opacity: 1, x: 150, duration: 1.4, ease: "sine.inOut", repeat: 3 });
+
+  // Morph -> Scene 3 @ 32.06s
+  toT(32.06, "#s2-cam", { scale: 1.09, opacity: 0, duration: 0.52, ease: "swift" });
+  ft(32.06, "#s2-portal", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 11, duration: 0.52, ease: "swift" });
+
+  /* =========================================================
+     SCENE 3: BUKTI PRODUK & 100% VO-SYNCED 5-STEP JOURNEY (32.55 - 59.25s)
+     ========================================================= */
+  ft(32.55, "#b3a", { x: 0, y: 0 }, { x: 140, y: 80, duration: 26.6, ease: "sine.inOut" });
+  ft(32.55, "#b3b", { x: 0, y: 0 }, { x: -130, y: -70, duration: 26.6, ease: "sine.inOut" });
+  ft(32.60, "#s3-top", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.55, ease: "editorial" });
+
+  function setStep(t, idx, prevIdx) {
+    if (prevIdx) toT(t, "#sna" + prevIdx, { opacity: 0, duration: 0.25, ease: "swift" });
+    ft(t, "#sna" + idx, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.35, ease: "editorial" });
+    const pct = [0.02, 0.25, 0.50, 0.75, 1.0][idx - 1];
+    toT(t, "#st-track-fill", { scaleX: pct, duration: 0.50, ease: "editorial" });
+  }
+  function moveCam3(t, rigTo, angTo, d = 0.72) {
+    toT(t, "#phone-rig", Object.assign({ duration: d, ease: "editorial" }, rigTo));
+    if (angTo) toT(t, "#phone", Object.assign({ duration: d, ease: "editorial" }, angTo));
+  }
+  function touchTap(tHit, x, y, from) {
+    const start = from || [x + 48, y + 100];
+    ft(tHit - 0.34, "#touch", { opacity: 0, x: start[0], y: start[1], scale: 1.2 }, { opacity: 1, x, y, scale: 1, duration: 0.34, ease: "swift" });
+    ft(tHit, "#touch-dot", { scale: 1 }, { scale: 0.76, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1 });
+    pulseRing(tHit, "#touch-rip", 0.55, 2.3, 0.44, 0.90, 0);
+    toT(tHit + 0.34, "#touch", { opacity: 0, duration: 0.20, ease: "swift" });
+  }
+
+  // Phone hero enter
+  ft(32.58, "#phone", { opacity: 0, y: 180, rotationY: -20, rotationX: 10 }, { opacity: 1, y: 0, rotationY: -6, rotationX: 2, duration: 0.88, ease: "editorial" });
+  ft(32.62, "#phone-shadow", { opacity: 0, scaleX: 0.6 }, { opacity: 1, scaleX: 1, duration: 0.85, ease: "editorial" });
+  ft(33.46, "#phone-float", { y: 0 }, { y: -8, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: 12 });
+
+  // Step 1: Tipe Hunian (32.58 - 39.07s; Kamar Kos tapped @ 38.37s right on "tipe hunian")
+  setStep(32.62, 1, 0);
+  popCard(32.85, "#c3-hunian", { x: -34, y: 0 });
+  touchTap(38.37, 210, 174, [260, 260]);
+  ft(38.39, "#pl-kos-sel", { opacity: 0 }, { opacity: 1, duration: 0.24, ease: "editorial" });
+  toT(38.80, "#c3-hunian", { opacity: 0, x: -24, duration: 0.25, ease: "exitOut" });
+
+  // Step 2: Harga Transparan + Add-ons (39.07 -> 42.28s) + Full Uncropped Promo (42.28 -> 45.54s = 6.47s total, dead-on with s3_3!)
+  setStep(39.07, 2, 1);
+  toT(39.07, "#home-scroll", { y: -368, duration: 0.68, ease: "editorial" });
+  moveCam3(39.09, { x: -120, scale: 1.04 }, { rotationY: 6, rotationX: 1.5 }, 0.68);
+  ft(39.42, "#ui-price-box", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.36, ease: SPRING });
+  popCard(39.42, "#c3-addon", { x: 34, y: 0 });
+  // Slide to REAL uncropped bersihin_promo.png @ 42.28s (held 3.26s, 100% synced with "harga transparan... dan promo"!)
+  toT(42.28, "#scr-home", { x: -404, duration: 0.44, ease: "editorial" });
+  toT(42.28, "#scr-promo", { x: 0, duration: 0.44, ease: "editorial" });
+  moveCam3(42.30, { x: -115, scale: 1.04 }, { rotationY: 6, rotationX: 1.5 }, 0.55);
+  ft(42.65, "#ui-promo-box", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.34, ease: SPRING });
+  touchTap(44.18, 312, 306, [260, 410]);
+  toT(45.28, "#c3-addon", { opacity: 0, x: 24, duration: 0.24, ease: "exitOut" });
+
+  // Step 3: Atur Jadwal Fleksibel (45.54 - 48.55s, 100% synced with "Lalu atur jadwal fleksibel" + clean tap beat!)
+  setStep(45.54, 3, 2);
+  toT(45.54, "#scr-promo", { x: -404, duration: 0.42, ease: "editorial" });
+  toT(45.54, "#scr-sched", { x: 0, duration: 0.42, ease: "editorial" });
+  moveCam3(45.56, { x: -120, scale: 1.04 }, { rotationY: 5, rotationX: 1.5 }, 0.55);
+  popCard(45.70, "#c3-sched", { x: 34, y: 0 });
+  touchTap(47.39, 326, 288, [280, 400]);
+  ft(47.41, "#slot-10-on", { opacity: 0, scale: 0.78 }, { opacity: 1, scale: 1, duration: 0.28, ease: SPRING });
+  toT(48.28, "#c3-sched", { opacity: 0, x: 24, duration: 0.24, ease: "exitOut" });
+
+  // Step 4: Bayar Digital QRIS / E-Wallet / VA + Success Modal (48.55 - 53.12s, 100% synced with s3_5!)
+  setStep(48.55, 4, 3);
+  toT(48.55, "#scr-sched", { x: -404, duration: 0.42, ease: "editorial" });
+  toT(48.55, "#scr-pay", { x: 0, duration: 0.42, ease: "editorial" });
+  moveCam3(48.57, { x: 120, scale: 1.04 }, { rotationY: -6, rotationX: 1.5 }, 0.55);
+  popCard(48.72, "#c3-pay", { x: -34, y: 0 });
+  touchTap(50.25, 210, 268, [255, 375]);
+  ft(50.27, "#po-qris-sel", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "editorial" });
+  ft(50.27, "#po-qris-dot", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.24, ease: SPRING });
+  ft(51.30, "#pay-ok", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.34, ease: "editorial" });
+  ft(51.34, "#pay-ok-ic", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.44, ease: SPRING });
+  toT(52.84, "#c3-pay", { opacity: 0, x: -24, duration: 0.24, ease: "exitOut" });
+
+  // Step 5: Live Tracking Aktif (2.85s solo, dead-on with s3_6!) + Rating Bintang 5 (held 2.72 FULL SECONDS!)
+  setStep(53.12, 5, 4);
+  toT(53.12, "#scr-pay", { x: -404, duration: 0.42, ease: "editorial" });
+  toT(53.12, "#scr-track", { x: 0, duration: 0.42, ease: "editorial" });
+  moveCam3(53.14, { x: -125, scale: 1.04 }, { rotationY: 6, rotationX: 1.5 }, 0.55);
+  popCard(53.30, "#c3-track", { x: 34, y: 0 });
+  ft(53.40, "#map-mover", { x: 0, y: 0 }, { x: 114, y: 0, duration: 1.45, ease: "sine.inOut" });
+  toT(54.85, "#map-mover", { x: 114, y: -66, duration: 1.45, ease: "sine.inOut" });
+  ft(53.40, "#live-bar", { scaleX: 0.35 }, { scaleX: 0.82, duration: 2.90, ease: "swift" });
+  popCard(55.97, "#float-rate", { y: 26, s0: 0.88, ease: SPRING_SOFT });
+  // Morph -> Scene 4 @ 58.69s (Rating held 2.72 FULL SECONDS cleanly before fade!)
+  toT(58.48, "#s3-top", { opacity: 0, duration: 0.25, ease: "exitOut" });
+  toT(58.48, "#c3-track", { opacity: 0, duration: 0.24, ease: "exitOut" });
+  toT(58.48, "#float-rate", { opacity: 0, duration: 0.24, ease: "exitOut" });
+  ft(58.69, "#s3-morph", { opacity: 0, scale: 0.96, borderRadius: "56px" }, { opacity: 1, scale: 4.8, borderRadius: "0px", duration: 0.52, ease: "sweep" });
+
+  /* =========================================================
+     SCENE 4: 2x2 COMPETITIVE MATRIX & MAGELANG CLUSTER (59.10 - 75.35s)
+     ========================================================= */
+  ft(59.10, "#b4a", { x: 0, y: 0 }, { x: 110, y: 60, duration: 16.2, ease: "sine.inOut" });
+  ft(59.10, "#b4b", { x: 0, y: 0 }, { x: -110, y: -60, duration: 16.2, ease: "sine.inOut" });
+  ft(59.15, "#s4-cam", { scale: 0.985 }, { scale: 1.022, duration: 15.8, ease: "sine.inOut" });
+
+  ft(59.18, "#s4-tag", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s4-h", [59.24, 59.36, 59.48], { d: 0.62 });
+  popCard(59.36, "#matrix-card", { y: 26, s0: 0.96 });
+  toT(59.60, "#mx-ay", { scaleY: 1, duration: 0.65, ease: "editorial" });
+  toT(59.70, "#mx-ax", { scaleX: 1, duration: 0.65, ease: "editorial" });
+
+  // Plot Jasa Konvensional @ 61.86s
+  popCard(61.86, "#mx-konv", { y: 20, s0: 0.85, ease: SPRING_SOFT });
+  // Plot Aplikasi Besar @ 65.75s
+  popCard(65.75, "#mx-big", { y: 20, s0: 0.85, ease: SPRING_SOFT });
+  // Sweet Spot BersihIn @ 69.07s
+  ft(68.98, "#mx-sweet", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "editorial" });
+  popCard(69.07, "#mx-bersihin", { y: 18, s0: 0.72, ease: SPRING });
+  pulseRing(69.27, "#mx-pulse", 1.0, 1.24, 0.95, 0.85, 2);
+
+  // Magelang Cluster Map @ 71.34s
+  popCard(71.34, "#cluster-card", { x: 36, y: 0 });
+  ft(71.56, "#cl-arc1", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  ft(71.68, "#cl-arc2", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "editorial" });
+  popCard(71.54, "#pin-kampus", { y: -18, s0: 0.75, ease: SPRING });
+  popCard(71.86, "#pin-kos1", { y: -18, s0: 0.75, ease: SPRING });
+  popCard(72.16, "#pin-kos2", { y: -18, s0: 0.75, ease: SPRING });
+
+  /* =========================================================
+     SCENE 5: MODEL BISNIS — REVENUE FLOW DIAGRAM (74.48 - 92.83s)
+     ========================================================= */
+  ft(74.48, "#s5", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(145% at 50% 50%)", duration: 0.78, ease: "sweep" });
+  ft(74.5, "#b5a", { x: 0, y: 0 }, { x: 110, y: 65, duration: 17.8, ease: "sine.inOut" });
+  ft(74.5, "#b5b", { x: 0, y: 0 }, { x: -110, y: -65, duration: 17.8, ease: "sine.inOut" });
+  ft(74.8, "#s5-cam", { scale: 0.985 }, { scale: 1.022, duration: 17.0, ease: "sine.inOut" });
+
+  ft(75.00, "#s5-tag", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s5-h", [75.08, 75.20, 75.32], { d: 0.65 });
+  popCard(75.28, "#rev-src", { x: -34, y: 0, ease: SPRING_SOFT });
+  // Branch 1 -> Pillar 1 @ 79.20s
+  ft(79.00, "#rv-p1", { attr: { "stroke-dashoffset": 360 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "editorial" });
+  popCard(79.20, "#rp1", { x: 40, y: 0 });
+  // Branch 2 -> Pillar 2 @ 82.94s
+  ft(82.74, "#rv-p2", { attr: { "stroke-dashoffset": 220 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.50, ease: "editorial" });
+  popCard(82.94, "#rp2", { x: 40, y: 0 });
+  // Branch 3 -> Pillar 3 @ 87.02s
+  ft(86.82, "#rv-p3", { attr: { "stroke-dashoffset": 360 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "editorial" });
+  popCard(87.02, "#rp3", { x: 40, y: 0 });
+  // Clean exit BEFORE Scene 6!
+  toT(91.50, "#s5-cam", { opacity: 0, duration: 0.36, ease: "power2.in" });
+
+  /* =========================================================
+     TRANSITION 5 -> 6: LUMINOUS CLEAN SWEEP (91.92 - 92.72s)
+     ========================================================= */
+  ft(91.92, "#s6", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.80, ease: "sweep" });
+  ft(91.92, "#beam2", { x: -174 }, { x: 1746, duration: 0.80, ease: "sweep" });
+
+  /* =========================================================
+     SCENE 6: ROADMAP EKSEKUSI -> MINIMALIST CLOSING (91.92 - 105.00s)
+     ========================================================= */
+  ft(92.0, "#b6a", { x: 0, y: 0 }, { x: 100, y: 55, duration: 13.0, ease: "sine.inOut" });
+  ft(92.0, "#b6b", { x: 0, y: 0 }, { x: -100, y: -55, duration: 13.0, ease: "sine.inOut" });
+  ft(92.3, "#s6-cam", { scale: 0.985 }, { scale: 1.022, duration: 12.7, ease: "sine.inOut" });
+
+  // Part 6A: Roadmap Milestone Curve (92.3 - 100.6s)
+  ft(92.32, "#s6-tag1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.45, ease: "editorial" });
+  revealLines("#s6-h1", [92.39, 92.52], { d: 0.62 });
+  ft(92.50, "#rm-curve", { attr: { "stroke-dashoffset": 1700 } }, { attr: { "stroke-dashoffset": 0 }, duration: 6.2, ease: "editorial" });
+  ft(92.95, "#rm-area", { opacity: 0 }, { opacity: 1, duration: 1.5, ease: "editorial" });
+  // Fase 1 @ 92.58s
+  ft(92.54, "#rm-d1", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.36, ease: SPRING, transformOrigin: "50% 50%" });
+  popCard(92.58, "#rm1", { y: 26 });
+  // Fase 2 @ 95.56s
+  ft(95.52, "#rm-d2", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.36, ease: SPRING, transformOrigin: "50% 50%" });
+  popCard(95.56, "#rm2", { y: 26 });
+  // Fase 3 @ 98.49s
+  ft(98.46, "#rm-d3", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.36, ease: SPRING, transformOrigin: "50% 50%" });
+  popCard(98.49, "#rm3", { y: 26 });
+
+  // Clean transition to Minimalist Pitch Closing (last 4.28 FULL SECONDS: 100.72 -> 105.00s!)
+  toT(100.42, "#s6-road", { opacity: 0, y: -26, duration: 0.36, ease: "exitOut" });
+
+  // Part 6B: Minimalist Closing (ONLY Logo + BersihIn + "Clean space, clear mind." — NO CTA button!)
+  ft(100.72, "#s6-close", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "editorial" });
+  ft(100.89, "#s6-logo", { opacity: 0, scale: 0.56, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.72, ease: SPRING });
+  revealLines("#s6-wm", [100.94, 101.08], { d: 0.68 });
+  ft(101.49, "#s6-rule", { attr: { "stroke-dashoffset": 620 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.78, ease: "editorial" });
+  revealLines("#s6-tag", [102.33, 103.09], { d: 0.74 });
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
