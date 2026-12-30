@@ -19,6 +19,8 @@ samples, guidance on mobile development, and a full API reference.
 
 figma desaign : https://www.figma.com/design/LvpSZaZQ6Zm0OHxeFCzJf3/BersihIn-App-Design?node-id=0-1&t=zrYDmPKrlH0jiN9e-1
 
+Prototipe (Figma), BMC, hasil validasi (pertemuan 13), pitch dack proposal bisnis, video pitching : https://drive.google.com/drive/folders/1Cd3Tz5z0fIp9xPlQRUyjnnlRVMZzwgS1?usp=drive_link
+
 ## Video Pitching Technopreneur
 
 Source code pembuatan video pitching mata kuliah Technopreneur BersihIn (durasi 01:45 / 105 detik, 1920x1080, 30 fps) disimpan secara terpisah di folder `pitching_video/` tanpa mengubah struktur proyek Flutter utama:
